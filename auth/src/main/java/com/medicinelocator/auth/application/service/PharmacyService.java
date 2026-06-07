@@ -16,4 +16,5 @@ public interface PharmacyService {
     boolean existsByEmail(String email);
 
     Pharmacy update(Pharmacy pharmacy);
+
 }

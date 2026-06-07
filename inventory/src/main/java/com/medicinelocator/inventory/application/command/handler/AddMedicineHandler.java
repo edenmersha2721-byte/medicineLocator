@@ -1,7 +1,10 @@
 package com.medicinelocator.inventory.application.command.handler;
 
 import com.medicinelocator.inventory.application.command.AddMedicineCommand;
+import com.medicinelocator.inventory.application.dto.response.PharmacyProfileResponse;
 import com.medicinelocator.inventory.application.service.MedicineService;
+import com.medicinelocator.inventory.application.service.PharmacyProfileService;
+import com.medicinelocator.inventory.application.service.SearchIndexClient;
 import com.medicinelocator.inventory.domain.exception.DuplicateMedicineException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.redis.InventoryCacheService;
@@ -19,11 +22,17 @@ public class AddMedicineHandler {
     private static final Logger log = LoggerFactory.getLogger(AddMedicineHandler.class);
 
     private final MedicineService medicineService;
+    private final PharmacyProfileService pharmacyProfileService;
+    private final SearchIndexClient searchIndexClient;
     private final InventoryCacheService cacheService;
 
     public AddMedicineHandler(MedicineService medicineService,
+                              PharmacyProfileService pharmacyProfileService,
+                              SearchIndexClient searchIndexClient,
                               InventoryCacheService cacheService) {
         this.medicineService = medicineService;
+        this.pharmacyProfileService = pharmacyProfileService;
+        this.searchIndexClient = searchIndexClient;
         this.cacheService = cacheService;
     }
 
@@ -58,8 +67,37 @@ public class AddMedicineHandler {
 
         Medicine saved = medicineService.save(medicine);
         cacheService.evictPharmacyInventoryCache(command.getPharmacyId());
+
+        pushToSearchIndex(saved);
+
         log.info("Medicine added: id={} pharmacyId={} name={}",
                 saved.getId(), saved.getPharmacyId(), saved.getMedicineName());
         return saved;
+    }
+
+    private void pushToSearchIndex(Medicine medicine) {
+        try {
+            PharmacyProfileResponse profile = pharmacyProfileService
+                    .findById(medicine.getPharmacyId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Pharmacy not found in Auth Service for id: "
+                                    + medicine.getPharmacyId()));
+
+            searchIndexClient.indexMedicine(
+                    medicine,
+                    profile.getPharmacyName(),
+                    profile.getAddress(),
+                    profile.getCity(),
+                    profile.getLatitude(),
+                    profile.getLongitude()
+            );
+
+            log.info("Search index push successful: medicineId={} pharmacyId={}",
+                    medicine.getId(), medicine.getPharmacyId());
+
+        } catch (Exception e) {
+            log.error("Failed to push medicine to search index: medicineId={} pharmacyId={} error={}",
+                    medicine.getId(), medicine.getPharmacyId(), e.getMessage(), e);
+        }
     }
 }

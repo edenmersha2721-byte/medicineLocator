@@ -5,7 +5,40 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="fa3d37d5-9c86-433d-8171-e62d2339e352" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/presentation/controller/SearchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/presentation/controller/SearchController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/PharmacyProfileResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetPharmacyProfileQuery.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetPharmacyProfileHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/controller/PharmacyInternalController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/client/AuthServiceRestClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/auth/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/PharmacyService.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/PharmacyService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/AddMedicineHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/AddMedicineHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/DeductStockHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/DeductStockHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/RemoveMedicineHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/RemoveMedicineHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/UpdateStockHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/command/handler/UpdateStockHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/dto/request/SearchIndexRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/dto/request/SearchIndexRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/dto/response/PharmacyProfileResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/dto/response/PharmacyProfileResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/service/PharmacyProfileService.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/service/PharmacyProfileService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/service/SearchIndexClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/application/service/SearchIndexClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/client/SearchIndexRestClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/client/SearchIndexRestClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/config/RestClientConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/config/RestClientConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/entity/PharmacyProfileEntity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/PharmacyProfileJpaRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/PharmacyProfileRepositoryImpl.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/presentation/controller/PharmacyProfileInternalController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/main/resources/pharmacy_profiles.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/resources/fix_upsert_constraints.sql" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/resources/fix_upsert_constraints.sql" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,6 +72,8 @@
   "keyToString": {
     "Application.AuthApplication.executor": "Run",
     "Application.SearchServiceApplication.executor": "Run",
+    "Maven.prescription-service [clean].executor": "Run",
+    "Maven.prescription-service [compile].executor": "Run",
     "Maven.search-location-service [clean].executor": "Run",
     "Maven.search-location-service [compile].executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
@@ -49,6 +84,8 @@
     "Spring Boot.AuthApplication.executor": "Run",
     "Spring Boot.GatewayApplication.executor": "Run",
     "Spring Boot.InventoryServiceApplication.executor": "Run",
+    "Spring Boot.PrescriptionApplication.executor": "Run",
+    "Spring Boot.PrescriptionServiceApplication.executor": "Run",
     "Spring Boot.SearchServiceApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "main",

@@ -1,28 +1,18 @@
+# ===================================================================
+# PRODUCTION SETTINGS (Kept Commented Out for Reference)
+# ===================================================================
+
 #server:
 #  port: 8082
 #
 #spring:
 #  application:
-#    name: inventory
+#    name: inventory-service
 #
-#  # ❌ WRONG LOCATION (Spring will ignore this)
-#  # datasource:
-#  #   url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/inventory_db}
-#  #   username: ${SPRING_DATASOURCE_USERNAME:postgres}
-#  #   password: ${SPRING_DATASOURCE_PASSWORD:Edu27015}
-#  #   driver-class-name: org.postgresql.Driver
-#  #   hikari:
-#  #     maximum-pool-size: 10
-#  #     minimum-idle: 5
-#  #     connection-timeout: 30000
-#  #     idle-timeout: 600000
-#  #     max-lifetime: 1800000
-#
-#  # ✅ CORRECT SPRING STRUCTURE
 #  datasource:
-#    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/inventory_db}
-#    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-#    password: ${SPRING_DATASOURCE_PASSWORD:Edu27015}
+#    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/medicine_locator_db}
+#    username: ${SPRING_DATASOURCE_USERNAME:medicine_user}
+#    password: ${SPRING_DATASOURCE_PASSWORD:medicine_pass}
 #    driver-class-name: org.postgresql.Driver
 #    hikari:
 #      maximum-pool-size: 10
@@ -33,7 +23,7 @@
 #
 #  jpa:
 #    hibernate:
-#      ddl-auto: update
+#      ddl-auto: validate
 #    show-sql: false
 #    properties:
 #      hibernate:
@@ -41,8 +31,8 @@
 #        format_sql: true
 #        jdbc:
 #          batch_size: 50
-#        order_inserts: true
-#        order_updates: true
+#          order_inserts: true
+#          order_updates: true
 #
 #  data:
 #    redis:
@@ -56,6 +46,16 @@
 #          max-idle: 5
 #          min-idle: 2
 #
+#search-service:
+#  url: ${SEARCH_SERVICE_URL:http://localhost:8083}
+#  index-path: /index/medicine
+#  timeout-seconds: ${SEARCH_SERVICE_TIMEOUT_SECONDS:5}
+#
+#inventory:
+#  cache:
+#    pharmacy-medicines-ttl-seconds: 120
+#    search-ttl-seconds: 60
+#
 #management:
 #  endpoints:
 #    web:
@@ -63,26 +63,20 @@
 #        include: health,info,metrics
 #  endpoint:
 #    health:
-#      show-details: when-authorized
-#
-#  health:
-#    redis:
-#      enabled: false
-#    reactive:
-#      redis:
-#        enabled: false
-#
-#inventory:
-#  cache:
-#    medicine-ttl-seconds: 300
-#    inventory-ttl-seconds: 120
+#      show-details: always
 #
 #logging:
 #  level:
 #    com.medicinelocator.inventory: DEBUG
-#    org.hibernate.SQL: WARN
+#    org.hibernate.SQL: DEBUG
 #  pattern:
 #    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+
+
+# ===================================================================
+# LOCAL TESTING SETTINGS (ACTIVE)
+# ===================================================================
+
 server:
   port: 8082
 
@@ -95,6 +89,7 @@ spring:
     username: postgres
     password: Edu27015
     driver-class-name: org.postgresql.Driver
+
     hikari:
       maximum-pool-size: 10
       minimum-idle: 5
@@ -104,8 +99,8 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: update   # changed from validate → update for local development
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -127,23 +122,46 @@ spring:
           max-idle: 5
           min-idle: 2
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info,metrics
-  endpoint:
-    health:
-      show-details: always
+# Auth Service — local instance
+auth-service:
+  url: http://localhost:8081
+
+# Search Service — local instance
+search-service:
+  url: http://localhost:8083
+  index-path: /index/medicine
+  timeout-seconds: 5
+
+# Shared REST client timeout
+rest-client:
+  timeout-seconds: 10
 
 inventory:
   cache:
     pharmacy-medicines-ttl-seconds: 120
     search-ttl-seconds: 60
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  endpoint:
+    health:
+      show-details: when-authorized
+
+  health:
+    redis:
+      enabled: false
+    reactive:
+      redis:
+        enabled: false
+
 logging:
   level:
     com.medicinelocator.inventory: DEBUG
-    org.hibernate.SQL: DEBUG
+    org.hibernate.SQL: WARN
+
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"

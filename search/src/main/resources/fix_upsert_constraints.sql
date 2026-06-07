@@ -12,10 +12,10 @@ ALTER TABLE medicine_search_index
 END IF;
 END $$;
 
--- Ensure pg_trgm similarity threshold is set
+-- Ensure pg_trgm similarity threshold is set to a higher, stricter level (0.5)
 DO $$
 BEGIN
-    PERFORM set_config('pg_trgm.similarity_threshold', '0.2', false);
+    PERFORM set_config('pg_trgm.similarity_threshold', '0.5', false);
 EXCEPTION WHEN others THEN
     NULL;
 END $$;
