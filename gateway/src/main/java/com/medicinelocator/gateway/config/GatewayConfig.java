@@ -1,9 +1,7 @@
 package com.medicinelocator.gateway.config;
 
-import com.medicinelocator.gateway.filter.JwtAuthFilter;
+import com.medicinelocator.gateway.filter.JwtAuthGatewayFilterFactory;
 import com.medicinelocator.gateway.filter.LoggingFilter;
-import org.springframework.cloud.gateway.route.RouteLocator;
-import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -18,10 +16,10 @@ import java.util.List;
 @Configuration
 public class GatewayConfig {
 
-    private final JwtAuthFilter jwtAuthFilter;
+    private final JwtAuthGatewayFilterFactory jwtAuthFilter;
     private final LoggingFilter loggingFilter;
 
-    public GatewayConfig(JwtAuthFilter jwtAuthFilter, LoggingFilter loggingFilter) {
+    public GatewayConfig(JwtAuthGatewayFilterFactory jwtAuthFilter, LoggingFilter loggingFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.loggingFilter = loggingFilter;
     }
@@ -31,7 +29,8 @@ public class GatewayConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of(
                 "http://localhost:3000",
-                "http://localhost:5173"
+                "http://localhost:5173",
+                "http://localhost:5174"
         ));
         config.setAllowedMethods(Arrays.asList(
                 HttpMethod.GET.name(),

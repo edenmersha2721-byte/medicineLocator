@@ -30,9 +30,10 @@ import java.time.LocalDateTime;
 import java.util.Base64;
 
 @Component
-public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Config> {
+public class JwtAuthGatewayFilterFactory extends AbstractGatewayFilterFactory<JwtAuthGatewayFilterFactory.Config> {
 
-    private static final Logger log = LoggerFactory.getLogger(JwtAuthFilter.class);
+    private static final Logger log = LoggerFactory.getLogger(JwtAuthGatewayFilterFactory.class);
+
     private static final String BEARER_PREFIX = "Bearer ";
     private static final String HEADER_USER_ID = "X-User-Id";
     private static final String HEADER_USER_EMAIL = "X-User-Email";
@@ -42,7 +43,7 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
     private final ReactiveStringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
 
-    public JwtAuthFilter(
+    public JwtAuthGatewayFilterFactory(
             @Value("${jwt.secret}") String jwtSecret,
             ReactiveStringRedisTemplate redisTemplate,
             ObjectMapper objectMapper
@@ -56,30 +57,43 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
     @Override
     public GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
-            String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+
+            String authHeader = exchange.getRequest()
+                    .getHeaders()
+                    .getFirst(HttpHeaders.AUTHORIZATION);
 
             if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
-                return unauthorizedResponse(exchange, "Missing or invalid Authorization header");
+                return unauthorized(exchange, "Missing or invalid Authorization header");
             }
 
             String token = authHeader.substring(BEARER_PREFIX.length());
 
             return redisTemplate.hasKey("blacklist:" + token)
                     .flatMap(isBlacklisted -> {
+
                         if (Boolean.TRUE.equals(isBlacklisted)) {
-                            return unauthorizedResponse(exchange, "Token has been revoked");
+                            return unauthorized(exchange, "Token has been revoked");
                         }
 
                         try {
                             Claims claims = parseToken(token);
-                            ServerHttpRequest mutatedRequest = buildMutatedRequest(exchange, claims);
+
+                            ServerHttpRequest mutatedRequest = exchange.getRequest()
+                                    .mutate()
+                                    .header(HEADER_USER_ID, claims.getSubject() != null ? claims.getSubject() : "")
+                                    .header(HEADER_USER_EMAIL, claims.get("email", String.class) != null ? claims.get("email", String.class) : "")
+                                    .header(HEADER_USER_ROLE, claims.get("role", String.class) != null ? claims.get("role", String.class) : "")
+                                    .build();
+
                             return chain.filter(exchange.mutate().request(mutatedRequest).build());
+
                         } catch (ExpiredJwtException e) {
-                            log.warn("JWT token expired: {}", e.getMessage());
-                            return unauthorizedResponse(exchange, "Token has expired");
+                            log.warn("JWT expired: {}", e.getMessage());
+                            return unauthorized(exchange, "Token has expired");
+
                         } catch (JwtException e) {
-                            log.warn("JWT validation failed: {}", e.getMessage());
-                            return unauthorizedResponse(exchange, "Invalid token");
+                            log.warn("JWT invalid: {}", e.getMessage());
+                            return unauthorized(exchange, "Invalid token");
                         }
                     });
         };
@@ -89,6 +103,7 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
         SecretKey key = Keys.hmacShaKeyFor(
                 Base64.getDecoder().decode(jwtSecret)
         );
+
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
@@ -96,24 +111,12 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
                 .getPayload();
     }
 
-    private ServerHttpRequest buildMutatedRequest(ServerWebExchange exchange, Claims claims) {
-        String userId = claims.getSubject();
-        String email = claims.get("email", String.class);
-        String role = claims.get("role", String.class);
-
-        return exchange.getRequest().mutate()
-                .header(HEADER_USER_ID, userId != null ? userId : "")
-                .header(HEADER_USER_EMAIL, email != null ? email : "")
-                .header(HEADER_USER_ROLE, role != null ? role : "")
-                .build();
-    }
-
-    private Mono<Void> unauthorizedResponse(ServerWebExchange exchange, String message) {
+    private Mono<Void> unauthorized(ServerWebExchange exchange, String message) {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
 
-        ErrorResponse errorResponse = new ErrorResponse(
+        ErrorResponse error = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Unauthorized",
                 message,
@@ -123,7 +126,7 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
 
         byte[] bytes;
         try {
-            bytes = objectMapper.writeValueAsBytes(errorResponse);
+            bytes = objectMapper.writeValueAsBytes(error);
         } catch (JsonProcessingException e) {
             bytes = "{\"error\":\"Unauthorized\"}".getBytes(StandardCharsets.UTF_8);
         }
@@ -133,5 +136,6 @@ public class JwtAuthFilter extends AbstractGatewayFilterFactory<JwtAuthFilter.Co
     }
 
     public static class Config {
+        // empty config for GatewayFilterFactory
     }
 }
