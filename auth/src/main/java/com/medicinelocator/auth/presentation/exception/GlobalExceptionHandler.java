@@ -4,11 +4,13 @@ import com.medicinelocator.auth.domain.exception.AccountLockedException;
 import com.medicinelocator.auth.domain.exception.EmailNotVerifiedException;
 import com.medicinelocator.auth.domain.exception.InvalidTokenException;
 import com.medicinelocator.auth.domain.exception.PharmacyNotApprovedException;
+import com.medicinelocator.auth.domain.exception.PharmacyNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -97,6 +99,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(details);
     }
 
+    @ExceptionHandler(PharmacyNotFoundException.class)
+    public ResponseEntity<ErrorDetails> handlePharmacyNotFound(
+            PharmacyNotFoundException ex, HttpServletRequest request) {
+        ErrorDetails details = new ErrorDetails(
+                HttpStatus.NOT_FOUND.value(),
+                "Not Found",
+                ex.getMessage(),
+                request.getRequestURI(),
+                LocalDateTime.now(),
+                null
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(details);
+    }
+
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorDetails> handleInvalidToken(
             InvalidTokenException ex, HttpServletRequest request) {
@@ -109,6 +125,20 @@ public class GlobalExceptionHandler {
                 null
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(details);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorDetails> handleAccessDenied(
+            AccessDeniedException ex, HttpServletRequest request) {
+        ErrorDetails details = new ErrorDetails(
+                HttpStatus.FORBIDDEN.value(),
+                "Access Denied",
+                "You do not have permission to access this resource",
+                request.getRequestURI(),
+                LocalDateTime.now(),
+                null
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(details);
     }
 
     @ExceptionHandler(Exception.class)

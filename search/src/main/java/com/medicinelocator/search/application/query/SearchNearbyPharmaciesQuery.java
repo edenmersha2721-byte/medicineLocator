@@ -1,9 +1,6 @@
 package com.medicinelocator.search.application.query;
 
-/**
- * CQRS query: find pharmacies near a given location regardless of medicine.
- * Returns pharmacies sorted by distance from nearest to farthest.
- */
+
 public class SearchNearbyPharmaciesQuery {
 
     private final double latitude;

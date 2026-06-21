@@ -1,10 +1,14 @@
 package com.medicinelocator.auth.infrastructure.persistence.repository;
 
 import com.medicinelocator.auth.application.service.PharmacyService;
+import com.medicinelocator.auth.domain.enums.PharmacyStatus;
 import com.medicinelocator.auth.domain.model.Pharmacy;
 import com.medicinelocator.auth.infrastructure.persistence.entity.PharmacyEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,6 +50,19 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         updateEntity(entity, pharmacy);
         PharmacyEntity updated = jpaRepository.save(entity);
         return toDomain(updated);
+    }
+
+    @Override
+    public Page<Pharmacy> findAll(PharmacyStatus statusFilter, Pageable pageable) {
+        if (statusFilter != null) {
+            return jpaRepository.findByPharmacyStatus(statusFilter, pageable).map(this::toDomain);
+        }
+        return jpaRepository.findAll(pageable).map(this::toDomain);
+    }
+
+    @Override
+    public List<Pharmacy> findAllUnpaged() {
+        return jpaRepository.findAll().stream().map(this::toDomain).toList();
     }
 
     private PharmacyEntity toEntity(Pharmacy pharmacy) {

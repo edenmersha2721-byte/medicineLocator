@@ -8,11 +8,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-/**
- * Stateless security config.
- * Authentication is handled entirely by the API Gateway.
- * This service trusts forwarded identity headers (X-User-Id, X-User-Role).
- */
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

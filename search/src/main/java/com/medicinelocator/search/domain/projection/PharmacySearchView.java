@@ -2,10 +2,7 @@ package com.medicinelocator.search.domain.projection;
 
 import java.util.UUID;
 
-/**
- * Read-model projection for a pharmacy's location and identity.
- * Used in nearby pharmacy searches when no specific medicine is searched.
- */
+
 public class PharmacySearchView {
 
     private final UUID pharmacyId;

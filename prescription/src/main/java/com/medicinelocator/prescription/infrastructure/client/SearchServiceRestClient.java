@@ -18,13 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * REST client for the Search Service prescription endpoint.
- * Calls POST /api/v1/search/prescription on the Search Service.
- *
- * This is the ONLY place in the Prescription Service where search logic is invoked.
- * All geo filtering and fuzzy matching live in the Search Service.
- */
 @Component
 public class SearchServiceRestClient implements SearchServiceClient {
 

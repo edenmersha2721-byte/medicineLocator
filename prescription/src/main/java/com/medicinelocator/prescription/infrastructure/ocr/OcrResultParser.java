@@ -6,19 +6,24 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-
+/**
+ * Extracts and normalises medicine names from raw FREE-FORM OCR text
+ * (used by google_vision and mock providers, which return plain text rather
+ * than structured JSON).
+ *
+ * For ocr.provider=gemini_vision, GeminiMedicineExtractorService is used instead
+ * (see OcrProviderFactory.activeMedicineExtractorService).
+ */
 @Component
 public class OcrResultParser implements MedicineExtractorService {
 
     private static final Logger log = LoggerFactory.getLogger(OcrResultParser.class);
 
-    // Dosage units to strip (with optional numbers before them)
     private static final Pattern DOSAGE_PATTERN = Pattern.compile(
             "\\b\\d+\\.?\\d*\\s*(mg|mcg|g|ml|l|iu|mmol|tablet|tablets|tab|tabs|" +
                     "capsule|capsules|cap|caps|drops|drop|cream|ointment|syrup|injection|" +
@@ -26,10 +31,8 @@ public class OcrResultParser implements MedicineExtractorService {
             Pattern.CASE_INSENSITIVE
     );
 
-    // Standalone numbers
     private static final Pattern NUMBER_PATTERN = Pattern.compile("\\b\\d+\\b");
 
-    // Common instruction words to remove from medicine lines
     private static final Set<String> INSTRUCTION_WORDS = Set.of(
             "take", "daily", "twice", "three", "times", "every", "hours", "days",
             "weeks", "with", "food", "water", "morning", "evening", "night",
@@ -39,14 +42,12 @@ public class OcrResultParser implements MedicineExtractorService {
             "x", "rx", "no", "refills", "doctor", "dr", "patient", "date", "sig"
     );
 
-    // Lines that are obviously not medicine names
     private static final Pattern NOISE_LINE_PATTERN = Pattern.compile(
             "(?i)^(patient|name|date|dr\\.?|doctor|clinic|hospital|address|phone|" +
                     "dob|age|sex|gender|diagnosis|prescription|refill|pharmacy|signature|" +
                     "signed|dispensed|qty|quantity|instructions?|rx#?|\\s*\\d{1,2}[/-]\\d{1,2}).*"
     );
 
-    // Minimum length for a medicine name to be considered valid
     private static final int MIN_MEDICINE_NAME_LENGTH = 3;
 
     @Override
@@ -77,28 +78,20 @@ public class OcrResultParser implements MedicineExtractorService {
     }
 
     private String processLine(String line) {
-        // Skip noise lines immediately
         if (NOISE_LINE_PATTERN.matcher(line).matches()) {
             return "";
         }
 
-        // Remove everything after a dash or hyphen (dosage instructions often follow)
         int dashIdx = line.indexOf(" — ");
         if (dashIdx == -1) dashIdx = line.indexOf(" - ");
         if (dashIdx > 0) {
             line = line.substring(0, dashIdx).trim();
         }
 
-        // Remove dosage patterns
         line = DOSAGE_PATTERN.matcher(line).replaceAll("").trim();
-
-        // Remove standalone numbers
         line = NUMBER_PATTERN.matcher(line).replaceAll("").trim();
-
-        // Remove punctuation except letters and spaces
         line = line.replaceAll("[^a-zA-Z\\s]", " ").trim();
 
-        // Remove instruction words word-by-word
         String[] words = line.split("\\s+");
         StringBuilder name = new StringBuilder();
         for (String word : words) {

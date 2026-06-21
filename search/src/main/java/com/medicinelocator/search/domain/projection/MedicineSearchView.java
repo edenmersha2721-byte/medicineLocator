@@ -3,11 +3,7 @@ package com.medicinelocator.search.domain.projection;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * Read-model projection for a single medicine entry in the search index.
- * This is a pure domain view — no Spring, no JPA annotations.
- * Instantiated from JPA query results via constructor mapping.
- */
+
 public class MedicineSearchView {
 
     private final UUID medicineId;

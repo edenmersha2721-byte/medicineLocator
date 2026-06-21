@@ -3,11 +3,7 @@ package com.medicinelocator.search.domain.projection;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-/**
- * Combined geo + stock projection.
- * Returned for queries that search a medicine name AND filter by proximity.
- * Carries distance from the user's location (computed by PostGIS ST_DistanceSphere).
- */
+
 public class NearbyMedicineProjection {
 
     private final UUID medicineId;

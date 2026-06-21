@@ -3,16 +3,12 @@ package com.medicinelocator.auth.domain.model;
 import com.medicinelocator.auth.domain.enums.AccountStatus;
 import com.medicinelocator.auth.domain.enums.PharmacyStatus;
 import com.medicinelocator.auth.domain.enums.Role;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Pharmacy {
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", updatable = false, nullable = false)
+
     private UUID id;
     private String email;
     private String passwordHash;
@@ -96,6 +92,30 @@ public class Pharmacy {
 
     public boolean isApproved() {
         return PharmacyStatus.APPROVED.equals(pharmacyStatus);
+    }
+
+    /**
+     * Approve the pharmacy. Idempotent: calling this on an already-approved
+     * pharmacy is a no-op except for refreshing updatedAt.
+     * APPROVED → AccountStatus.ACTIVE
+     */
+    public void approve() {
+        this.pharmacyStatus = PharmacyStatus.APPROVED;
+        this.accountStatus = AccountStatus.ACTIVE;
+        this.lockedUntil = null;
+        this.failedLoginAttempts = 0;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /**
+     * Reject the pharmacy. Idempotent: calling this on an already-rejected
+     * pharmacy is a no-op except for refreshing updatedAt.
+     * REJECTED → AccountStatus.LOCKED
+     */
+    public void reject() {
+        this.pharmacyStatus = PharmacyStatus.REJECTED;
+        this.accountStatus = AccountStatus.LOCKED;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public UUID getId() { return id; }

@@ -273,11 +273,6 @@ spring:
           uri: ${AUTH_SERVICE_URL:http://localhost:8081}
           predicates:
             - Path=/api/auth/**
-          filters:
-            - name: CircuitBreaker
-              args:
-                name: auth-service
-                fallbackUri: forward:/fallback/auth
 
         # ADMIN ENDPOINTS
         - id: auth-service-admin
@@ -286,10 +281,6 @@ spring:
             - Path=/api/admin/**
           filters:
             - JwtAuth
-            - name: CircuitBreaker
-              args:
-                name: auth-service-admin
-                fallbackUri: forward:/fallback/auth
 
         # INVENTORY SERVICE
         - id: inventory-service
@@ -319,7 +310,7 @@ spring:
         - id: search-service
           uri: ${SEARCH_SERVICE_URL:http://localhost:8083}
           predicates:
-            - Path=/api/v1/search/**
+            - Path=/api/search/**
           filters:
             - JwtAuth
 
@@ -349,10 +340,6 @@ management:
       show-details: when-authorized
 
   health:
-    redis:
-      enabled: false
-
-  reactive:
     redis:
       enabled: false
 

@@ -1,9 +1,6 @@
 package com.medicinelocator.search.application.query;
 
-/**
- * CQRS query: search for a medicine by name (or partial/misspelled name)
- * across all pharmacy inventories, optionally filtered by location radius.
- */
+
 public class SearchMedicineByNameQuery {
 
     private final String searchTerm;

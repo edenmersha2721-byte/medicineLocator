@@ -16,13 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Stores uploaded prescription images on the local filesystem.
- * Upload directory is configurable via `prescription.storage.upload-dir`.
- *
- * In production, this can be replaced with an S3 adapter that implements
- * ImageStoragePort without changing any application layer code.
- */
+
 @Component
 public class LocalImageStorageService implements ImageStoragePort {
 

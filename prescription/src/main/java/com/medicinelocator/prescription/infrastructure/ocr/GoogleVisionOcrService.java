@@ -20,10 +20,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Google Cloud Vision API OCR adapter.
- * Active when: prescription.ocr.provider=google_vision
- */
+
 @Component
 @ConditionalOnProperty(
         name = "prescription.ocr.provider",

@@ -2,6 +2,7 @@ package com.medicinelocator.auth.application.service;
 
 import com.medicinelocator.auth.domain.model.Customer;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,7 @@ public interface CustomerService {
     boolean existsByEmail(String email);
 
     Customer update(Customer customer);
+
+
+    List<Customer> findAll();
 }

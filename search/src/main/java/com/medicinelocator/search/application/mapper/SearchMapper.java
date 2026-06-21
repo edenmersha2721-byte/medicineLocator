@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class SearchMapper {
 
-    // ─── Request → Query ─────────────────────────────────────────────────────
 
     public SearchMedicineByNameQuery toSearchMedicineByNameQuery(MedicineSearchRequest request) {
         return new SearchMedicineByNameQuery(
@@ -53,7 +52,6 @@ public class SearchMapper {
         );
     }
 
-    // ─── Projection → Response ────────────────────────────────────────────────
 
     public NearbyMedicineResponse toNearbyMedicineResponse(NearbyMedicineProjection projection) {
         NearbyMedicineResponse response = new NearbyMedicineResponse();

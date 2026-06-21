@@ -4,7 +4,74 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa3d37d5-9c86-433d-8171-e62d2339e352" name="Changes" comment="" />
+    <list default="true" id="fa3d37d5-9c86-433d-8171-e62d2339e352" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/prescription/.env.example" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/application/service/MedicineMatchingService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/domain/enums/ExtractionConfidence.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/domain/exception/MalformedOcrResponseException.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/domain/model/ExtractedMedicineCandidate.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/matching/FuzzyMedicineMatchingService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiMedicineExtractorService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiResponseParser.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiVisionProvider.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/OcrProviderFactory.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/infrastructure/ocr/FuzzyMedicineMatchingServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiMedicineExtractorServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiResponseParserTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiVisionProviderTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/ApprovePharmacyCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/ApprovePharmacyCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/RejectPharmacyCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/RejectPharmacyCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/handler/ApprovePharmacyHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/handler/ApprovePharmacyHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/handler/RejectPharmacyHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/command/handler/RejectPharmacyHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/PagedResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/PagedResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/PharmacyAdminResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/PharmacyAdminResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/UserAdminResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/dto/response/UserAdminResponse.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/mapper/AdminMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/mapper/AdminMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetAllUsersQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetAllUsersQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetPharmaciesQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetPharmaciesQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetPharmacyByIdQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/GetPharmacyByIdQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetAllUsersHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetAllUsersHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetPharmaciesHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetPharmaciesHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetPharmacyByIdHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/query/handler/GetPharmacyByIdHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/AdminService.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/AdminService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/CustomerService.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/CustomerService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/PharmacyService.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/application/service/PharmacyService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/domain/exception/PharmacyNotFoundException.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/domain/exception/PharmacyNotFoundException.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/domain/model/Pharmacy.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/domain/model/Pharmacy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/AdminRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/AdminRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/CustomerRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/CustomerRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyJpaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyJpaRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/persistence/repository/PharmacyRepositoryImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/security/GatewayAuthenticatedPrincipal.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/security/GatewayAuthenticatedPrincipal.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/security/GatewayHeaderAuthenticationFilter.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/infrastructure/security/GatewayHeaderAuthenticationFilter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/controller/AdminController.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/controller/AdminController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/controller/AuthController.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/controller/AuthController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/presentation/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gateway/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/application/command/handler/UploadPrescriptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/application/command/handler/UploadPrescriptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/client/SearchServiceRestClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/client/SearchServiceRestClient.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/config/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/config/SecurityConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GoogleVisionOcrService.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GoogleVisionOcrService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/MockOcrService.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/MockOcrService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/OcrResultParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/OcrResultParser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/storage/LocalImageStorageService.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/storage/LocalImageStorageService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/resources/application-prod.yml" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/resources/application-prod.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/mapper/SearchMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/mapper/SearchMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchByPrescriptionQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchByPrescriptionQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchMedicineByNameQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchMedicineByNameQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchNearbyPharmaciesQuery.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/query/SearchNearbyPharmaciesQuery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/service/GeoLocationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/service/GeoLocationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/service/SearchService.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/application/service/SearchService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/MedicineSearchView.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/MedicineSearchView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/NearbyMedicineProjection.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/NearbyMedicineProjection.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/PharmacySearchView.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/domain/projection/PharmacySearchView.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/presentation/controller/SearchController.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/presentation/controller/SearchController.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -37,6 +104,8 @@
   "keyToString": {
     "Application.AuthApplication.executor": "Run",
     "Application.SearchServiceApplication.executor": "Run",
+    "Maven.api-gateway [clean].executor": "Run",
+    "Maven.api-gateway [compile].executor": "Run",
     "Maven.prescription-service [clean].executor": "Run",
     "Maven.prescription-service [compile].executor": "Run",
     "Maven.search-location-service [clean].executor": "Run",
@@ -53,9 +122,10 @@
     "Spring Boot.PrescriptionServiceApplication.executor": "Run",
     "Spring Boot.SearchServiceApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "feature-name",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
+    "last_directory_selection": "C:/Users/hp/Downloads/MediLocator/prescription/src/test/java",
     "last_opened_file_path": "C:/Users/Administrator/Documents/medicine-locator",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -69,6 +139,11 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
+      <recent name="com.medicinelocator.prescription.infrastructure.ocr" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>

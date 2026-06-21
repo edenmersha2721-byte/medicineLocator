@@ -76,7 +76,7 @@
 
 
 # ===================================================================
-# LOCAL TESTING CONFIGURATION
+# Prescription Service — local configuration
 # ===================================================================
 server:
   port: 8084
@@ -99,8 +99,8 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: ${HIBERNATE_DDL_AUTO:update}
-    show-sql: ${SHOW_SQL:true}
+      ddl-auto: validate
+    show-sql: false
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
@@ -111,38 +111,43 @@ spring:
       enabled: true
       max-file-size: ${MAX_FILE_SIZE:10MB}
       max-request-size: ${MAX_REQUEST_SIZE:11MB}
-#
-#prescription:
-#  storage:
-#    upload-dir: ${UPLOAD_DIR:./uploads/prescriptions}
-#    allowed-content-types:
-#      - image/jpeg
-#      - image/png
-#      - image/jpg
-#      - application/pdf
-#    max-file-size-bytes: ${MAX_FILE_SIZE_BYTES:10485760}
+
 prescription:
   storage:
     upload-dir: ${UPLOAD_DIR:./uploads/prescriptions}
-    allowed-content-types:
-      - image/jpeg
-      - image/png
-      - image/jpg
-      - application/pdf
-    max-file-size-bytes: ${MAX_FILE_SIZE_BYTES:10485760}
-  ocr:
-    provider: mock
-#  ocr:
-#    provider: ${OCR_PROVIDER:google_vision}
-#
-## Consolidated all root-level ocr properties here safely
-#ocr:
-##  google:
-##    api-key: ${GOOGLE_VISION_API_KEY:AIzaSyAYCCG7iap3Fxvwlh6VqA-ErbiplNliMAQ}
-##    endpoint: ${GOOGLE_VISION_ENDPOINT:https://vision.googleapis.com/v1/images:annotate}
-#mock:
-#  enabled:true
+  allowed-content-types:
+    - image/jpeg
+    - image/png
+    - image/jpg
+    - application/pdf
+  max-file-size-bytes: ${MAX_FILE_SIZE_BYTES:10485760}
+
+ocr:
+  # gemini_vision | google_vision | mock
+  provider: ${OCR_PROVIDER:gemini_vision}
+
+  google:
+    api-key: ${GOOGLE_VISION_API_KEY:mock-key-replace-me}
+    endpoint: ${GOOGLE_VISION_ENDPOINT:https://vision.googleapis.com/v1/images:annotate}
+
+  gemini:
+    # Put a REAL AI Studio key (format AIza...) in the GEMINI_API_KEY env var.
+    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6IWT8e8e7yHD-Xu2i6AkJxsOJlQmclleDmLLoWQnmKzQQ}
+    # Must be a model served on v1beta generateContent (NOT plain gemini-1.5-flash).
+    model: ${GEMINI_MODEL:gemini-2.0-flash}
+    endpoint: ${GEMINI_ENDPOINT:https://generativelanguage.googleapis.com/v1beta/models}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:30}
+    max-retries: ${GEMINI_MAX_RETRIES:2}
+
+  mock:
+    enabled: ${OCR_MOCK_ENABLED:false}
+
+medicine-matching:
+  fuzzy-similarity-threshold: ${FUZZY_SIMILARITY_THRESHOLD:0.75}
+  max-candidates-per-medicine: ${MAX_CANDIDATES_PER_MEDICINE:5}
+
 search-service:
+  # localhost for running locally in IntelliJ (was http://search-service:8083 — a Docker-only hostname)
   url: ${SEARCH_SERVICE_URL:http://localhost:8083}
   timeout-seconds: ${SEARCH_SERVICE_TIMEOUT_SECONDS:10}
   prescription-search-path: /api/v1/search/prescription
@@ -154,11 +159,11 @@ management:
         include: health,info,metrics
   endpoint:
     health:
-      show-details: always
+      show-details: when-authorized
 
 logging:
   level:
     com.medicinelocator.prescription: DEBUG
-    org.hibernate.SQL: DEBUG
+    org.hibernate.SQL: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] [%X{prescriptionId}] [%X{customerId}] %logger{36} - %msg%n"

@@ -1,11 +1,11 @@
 package com.medicinelocator.auth.infrastructure.persistence.repository;
 
 import com.medicinelocator.auth.application.service.CustomerService;
-import com.medicinelocator.auth.domain.enums.AccountStatus;
 import com.medicinelocator.auth.domain.model.Customer;
 import com.medicinelocator.auth.infrastructure.persistence.entity.CustomerEntity;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -49,9 +49,14 @@ public class CustomerRepositoryImpl implements CustomerService {
         return toDomain(updated);
     }
 
+    @Override
+    public List<Customer> findAll() {
+        return jpaRepository.findAll().stream().map(this::toDomain).toList();
+    }
+
     private CustomerEntity toEntity(Customer customer) {
         CustomerEntity entity = new CustomerEntity();
-//        entity.setId(customer.getId());
+        entity.setId(customer.getId());
         entity.setEmail(customer.getEmail());
         entity.setPasswordHash(customer.getPasswordHash());
         entity.setFirstName(customer.getFirstName());

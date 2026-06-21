@@ -1,6 +1,7 @@
 package com.medicinelocator.prescription.presentation.exception;
 
 import com.medicinelocator.prescription.domain.exception.InvalidPrescriptionException;
+import com.medicinelocator.prescription.domain.exception.MalformedOcrResponseException;
 import com.medicinelocator.prescription.domain.exception.OcrProcessingException;
 import com.medicinelocator.prescription.domain.exception.PrescriptionNotFoundException;
 import com.medicinelocator.prescription.domain.exception.SearchServiceUnavailableException;
@@ -62,12 +63,24 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), LocalDateTime.now(), null));
     }
 
+    @ExceptionHandler(MalformedOcrResponseException.class)
+    public ResponseEntity<ErrorDetails> handleMalformedOcrResponse(
+            MalformedOcrResponseException ex, HttpServletRequest request) {
+        log.error("Malformed OCR/Vision response: path={} error={}",
+                request.getRequestURI(), ex.getMessage(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorDetails(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(), "Extraction Response Invalid",
+                "The vision provider returned an unexpected response format. Please try again with a clearer image.",
+                request.getRequestURI(), LocalDateTime.now(), null));
+    }
+
     @ExceptionHandler(OcrProcessingException.class)
     public ResponseEntity<ErrorDetails> handleOcrProcessing(
             OcrProcessingException ex, HttpServletRequest request) {
-        log.error("OCR processing failed: path={} error={}", request.getRequestURI(), ex.getMessage(), ex);
+        log.error("OCR/Vision processing failed: path={} error={}",
+                request.getRequestURI(), ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorDetails(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(), "OCR Processing Failed",
+                HttpStatus.INTERNAL_SERVER_ERROR.value(), "Extraction Failed",
                 "Failed to extract text from prescription image. Please ensure the image is clear and try again.",
                 request.getRequestURI(), LocalDateTime.now(), null));
     }

@@ -5,7 +5,7 @@ spring:
       ddl-auto: validate
 
 ocr:
-  provider: ${OCR_PROVIDER:google_vision}
+  provider: ${OCR_PROVIDER:gemini_vision}
   mock:
     enabled: false
 

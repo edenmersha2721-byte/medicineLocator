@@ -9,6 +9,7 @@ import com.medicinelocator.prescription.application.service.PrescriptionService;
 import com.medicinelocator.prescription.application.service.SearchServiceClient;
 import com.medicinelocator.prescription.domain.enums.PrescriptionStatus;
 import com.medicinelocator.prescription.domain.exception.InvalidPrescriptionException;
+import com.medicinelocator.prescription.domain.exception.OcrProcessingException;
 import com.medicinelocator.prescription.domain.model.ExtractedMedicine;
 import com.medicinelocator.prescription.domain.model.Prescription;
 import org.slf4j.Logger;
@@ -77,34 +78,54 @@ public class UploadPrescriptionHandler {
         );
         prescription = prescriptionService.save(prescription);
 
-        // STEP 3 — OCR
-        String rawText;
+        // STEP 3 — OCR / Vision extraction (Gemini Vision by default)
+        String rawExtractionOutput;
         try {
             prescription.markProcessing();
             prescriptionService.update(prescription);
-            rawText = ocrService.extractText(command.getFile());
-            log.debug("OCR completed: prescriptionId={} textLength={}",
-                    prescriptionId, rawText != null ? rawText.length() : 0);
-        } catch (Exception e) {
-            log.error("OCR failed: prescriptionId={} error={}", prescriptionId, e.getMessage(), e);
+            rawExtractionOutput = ocrService.extractText(command.getFile());
+            log.debug("Vision extraction completed: prescriptionId={} outputLength={}",
+                    prescriptionId, rawExtractionOutput != null ? rawExtractionOutput.length() : 0);
+        } catch (OcrProcessingException e) {
+            log.error("OCR/Vision extraction failed: prescriptionId={} error={}",
+                    prescriptionId, e.getMessage(), e);
             prescription.markFailed();
             prescriptionService.update(prescription);
+            MDC.remove("prescriptionId");
+            MDC.remove("customerId");
             throw e;
+        } catch (Exception e) {
+            log.error("Unexpected error during extraction: prescriptionId={} error={}",
+                    prescriptionId, e.getMessage(), e);
+            prescription.markFailed();
+            prescriptionService.update(prescription);
+            MDC.remove("prescriptionId");
+            MDC.remove("customerId");
+            throw new OcrProcessingException(
+                    "Unexpected error during prescription extraction: " + e.getMessage(), e);
         }
 
-        // STEP 4 — Extract medicine names
-        List<String> normalizedNames = medicineExtractorService.extract(rawText);
-        log.info("Medicines extracted: prescriptionId={} count={} medicines={}",
-                prescriptionId, normalizedNames.size(), normalizedNames);
+        // STEP 4 — Extract + normalise medicine names
+        List<String> normalizedNames = medicineExtractorService.extract(rawExtractionOutput);
+
+        if (normalizedNames.isEmpty()) {
+            log.warn("No medicines extracted from prescription: prescriptionId={} rawOutput={}",
+                    prescriptionId, rawExtractionOutput);
+        } else {
+            log.info("Medicines extracted: prescriptionId={} count={} medicines={}",
+                    prescriptionId, normalizedNames.size(), normalizedNames);
+        }
 
         List<ExtractedMedicine> medicines = normalizedNames.stream()
                 .map(name -> ExtractedMedicine.of(prescriptionId, name))
                 .toList();
 
-        prescription.completeProcessing(rawText, medicines);
+        prescription.completeProcessing(rawExtractionOutput, medicines);
         prescriptionService.update(prescription);
 
-        // STEP 5 — Forward to Search Service
+        // STEP 5 — Forward to Search Service (fuzzy matching happens server-side
+        // in Search Service's pg_trgm similarity search, so we send the raw
+        // extracted names as-is; Search Service handles "Paracetmol" → "Paracetamol")
         Object pharmacyResults = null;
         if (!normalizedNames.isEmpty()) {
             try {
@@ -118,7 +139,6 @@ public class UploadPrescriptionHandler {
             } catch (Exception e) {
                 log.warn("Search service call failed (non-fatal): prescriptionId={} error={}",
                         prescriptionId, e.getMessage());
-                // Non-fatal: we still return the extracted medicines
             }
         }
 

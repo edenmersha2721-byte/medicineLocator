@@ -2,11 +2,7 @@ package com.medicinelocator.search.application.query;
 
 import java.util.List;
 
-/**
- * CQRS query: called by the Prescription Service via REST.
- * Accepts a list of medicine names extracted from a prescription
- * and returns pharmacies that stock each medicine nearby.
- */
+
 public class SearchByPrescriptionQuery {
 
     private final List<String> medicineNames;

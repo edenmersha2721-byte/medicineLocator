@@ -140,15 +140,5 @@ public class AuthController {
         UserProfileResponse response = getCurrentUserHandler.handle(query);
         return ResponseEntity.ok(response);
     }
-    @PutMapping("/pharmacies/{pharmacyId}/approval")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Void> reviewPharmacyRegistration(
-            @PathVariable UUID pharmacyId,
-            @RequestParam boolean approve) {
 
-        ApprovePharmacyCommand command = new ApprovePharmacyCommand(pharmacyId, approve);
-        approvePharmacyHandler.handle(command);
-
-        return ResponseEntity.noContent().build();
-    }
 }

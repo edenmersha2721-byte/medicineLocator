@@ -3,15 +3,14 @@ package com.medicinelocator.prescription.infrastructure.ocr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-/**
- * Mock OCR provider for local development.
- * Active when: prescription.ocr.provider=mock
- */
+
 @Component
-@ConditionalOnProperty(name = "prescription.ocr.provider", havingValue = "mock")
+@Primary
+@ConditionalOnProperty(name = "ocr.provider", havingValue = "mock")
 public class MockOcrService implements OcrProvider {
 
     private static final Logger log = LoggerFactory.getLogger(MockOcrService.class);
@@ -24,7 +23,6 @@ public class MockOcrService implements OcrProvider {
 
     @Override
     public String extractText(MultipartFile file) {
-
         log.info("MockOcrService running for file={}",
                 file != null ? file.getOriginalFilename() : "null");
 

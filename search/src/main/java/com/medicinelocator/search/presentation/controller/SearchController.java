@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/v1/search")
+@RequestMapping("/api/search")
 @Validated
 @Tag(name = "Search", description = "Read-only medicine and pharmacy discovery endpoints")
 public class SearchController {
