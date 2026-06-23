@@ -30,7 +30,7 @@ public class SearchServiceRestClient implements SearchServiceClient {
     public SearchServiceRestClient(
             RestTemplate restTemplate,
             @Value("${search-service.url:http://localhost:8083}") String searchServiceUrl,
-            @Value("${search-service.prescription-search-path:/api/v1/search/prescription}")
+            @Value("${search-service.prescription-search-path:/api/search/prescription}")
             String prescriptionSearchPath) {
         this.restTemplate = restTemplate;
         this.searchServiceUrl = searchServiceUrl;

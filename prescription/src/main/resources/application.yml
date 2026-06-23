@@ -132,9 +132,10 @@ ocr:
 
   gemini:
     # Put a REAL AI Studio key (format AIza...) in the GEMINI_API_KEY env var.
-    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6IWT8e8e7yHD-Xu2i6AkJxsOJlQmclleDmLLoWQnmKzQQ}
+#    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6IWT8e8e7yHD-Xu2i6AkJxsOJlQmclleDmLLoWQnmKzQQ}
+    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6L-cPUD-zYp2YyHBEGrTovgDLYf-ZqlGRFZMaF6cvhTRw}
     # Must be a model served on v1beta generateContent (NOT plain gemini-1.5-flash).
-    model: ${GEMINI_MODEL:gemini-2.0-flash}
+    model: ${GEMINI_MODEL:gemini-2.5-flash}
     endpoint: ${GEMINI_ENDPOINT:https://generativelanguage.googleapis.com/v1beta/models}
     timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:30}
     max-retries: ${GEMINI_MAX_RETRIES:2}
@@ -150,7 +151,7 @@ search-service:
   # localhost for running locally in IntelliJ (was http://search-service:8083 — a Docker-only hostname)
   url: ${SEARCH_SERVICE_URL:http://localhost:8083}
   timeout-seconds: ${SEARCH_SERVICE_TIMEOUT_SECONDS:10}
-  prescription-search-path: /api/v1/search/prescription
+  prescription-search-path: /api/search/prescription
 
 management:
   endpoints:
