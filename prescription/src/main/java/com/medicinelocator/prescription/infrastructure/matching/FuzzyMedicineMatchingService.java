@@ -104,8 +104,7 @@ public class FuzzyMedicineMatchingService implements MedicineMatchingService {
                 ? 1.0
                 : 1.0 - ((double) levenshteinDistance.apply(a, b) / maxLen);
 
-        // Weighted blend — Jaro-Winkler favors prefix matches (good for drug names),
-        // Levenshtein catches general edit distance
+
         return (jaroWinklerScore * 0.6) + (levenshteinScore * 0.4);
     }
 

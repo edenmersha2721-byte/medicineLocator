@@ -142,14 +142,14 @@ public class SearchRepositoryImpl implements SearchService {
 
     private PharmacySearchView mapToPharmacyView(Object[] row) {
         return new PharmacySearchView(
-                toUUID(row[0]),       // pharmacy_id
-                toString(row[1]),     // pharmacy_name
-                toString(row[2]),     // address
-                toString(row[3]),     // city
-                toDouble(row[4]),     // latitude
-                toDouble(row[5]),     // longitude
-                toDouble(row[6]),     // distance_meters
-                toInt(row[7])         // available_count
+                toUUID(row[0]),
+                toString(row[1]),
+                toString(row[2]),
+                toString(row[3]),
+                toDouble(row[4]),
+                toDouble(row[5]),
+                toDouble(row[6]),
+                toInt(row[7])
         );
     }
 

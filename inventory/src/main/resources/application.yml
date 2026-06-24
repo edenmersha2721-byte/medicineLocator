@@ -86,8 +86,8 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/inventory_db
-    username: postgres
-    password: Edu27015
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
     hikari:

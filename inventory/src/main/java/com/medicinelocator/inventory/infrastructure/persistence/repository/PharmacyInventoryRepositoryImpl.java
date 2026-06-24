@@ -23,8 +23,7 @@ public class PharmacyInventoryRepositoryImpl implements PharmacyInventoryService
 
     @Override
     public PharmacyInventory getPharmacyInventorySummary(UUID pharmacyId) {
-        // Fetch first 1000 active medicines for summary (use paged API for larger sets)
-        List<Medicine> medicines = medicineRepository
+                List<Medicine> medicines = medicineRepository
                 .findByPharmacyId(pharmacyId, false, PageRequest.of(0, 1000))
                 .getContent();
 

@@ -112,7 +112,7 @@ public class GeminiVisionProvider implements OcrProvider {
             return extractGeminiText(response.getBody());
 
         } catch (HttpClientErrorException e) {
-            // 4xx — bad request, invalid key, quota — don't retry
+
             log.error("Gemini API client error: status={} body={}",
                     e.getStatusCode(), e.getResponseBodyAsString());
             throw new OcrProcessingException(
@@ -120,7 +120,7 @@ public class GeminiVisionProvider implements OcrProvider {
                             + " — " + e.getResponseBodyAsString(), e);
 
         } catch (HttpServerErrorException | ResourceAccessException e) {
-            // 5xx or network issue — retry up to maxRetries
+
             if (attempt < maxRetries) {
                 log.warn("Gemini API call failed (attempt {}/{}), retrying: {}",
                         attempt + 1, maxRetries, e.getMessage());
@@ -161,10 +161,7 @@ public class GeminiVisionProvider implements OcrProvider {
         }
     }
 
-    /**
-     * Extracts the text content from Gemini's response envelope.
-     * Gemini wraps the actual model output inside candidates[0].content.parts[0].text
-     */
+
     private String extractGeminiText(String responseBody) {
         try {
             JsonNode root = objectMapper.readTree(responseBody);

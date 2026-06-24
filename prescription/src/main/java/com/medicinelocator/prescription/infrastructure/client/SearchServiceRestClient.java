@@ -44,24 +44,24 @@ public class SearchServiceRestClient implements SearchServiceClient {
                                   Double radiusKm) {
         String url = searchServiceUrl + prescriptionSearchPath;
 
-        // DEFENSIVE STEP: Ensure null coordinates never reach the spatial layer of Search Service
+
         Double finalLat = (latitude != null) ? latitude : 9.0192;
         Double finalLng = (longitude != null) ? longitude : 38.7525;
         Double finalRadius = (radiusKm != null) ? radiusKm : 10.0;
 
-        // FIXED: DTO Property naming structure matching PrescriptionSearchRequest class signature exactly
+
         Map<String, Object> requestBody = new HashMap<>();
         requestBody.put("medicineNames", medicineNames);
         requestBody.put("lat", finalLat);
         requestBody.put("lng", finalLng);
         requestBody.put("radiusKm", finalRadius);
-        requestBody.put("page", 0);  // Default pagination index
-        requestBody.put("size", 20); // Default page size allocation limits
+        requestBody.put("page", 0);
+        requestBody.put("size", 20);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        // FIXED: Provide authentic Identity Context Headers matching Gateway rules
+
         headers.set("X-User-Id", "ea83955e-3a7a-481f-a6d9-06857657cd89");
         headers.set("X-User-Role", "CUSTOMER");
 

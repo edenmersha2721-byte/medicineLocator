@@ -71,7 +71,7 @@ public class MedicineRepositoryImpl implements MedicineService {
                 .map(this::toDomain);
     }
 
-    // ─── Mapping ──────────────────────────────────────────────────────────────
+
 
     private MedicineEntity toEntity(Medicine medicine) {
         MedicineEntity entity = new MedicineEntity();

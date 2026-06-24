@@ -87,8 +87,8 @@ spring:
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/prescription_db}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres}
-    password: ${SPRING_DATASOURCE_PASSWORD:Edu27015}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -132,13 +132,14 @@ ocr:
 
   gemini:
     # Put a REAL AI Studio key (format AIza...) in the GEMINI_API_KEY env var.
-#    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6IWT8e8e7yHD-Xu2i6AkJxsOJlQmclleDmLLoWQnmKzQQ}
-    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6L-cPUD-zYp2YyHBEGrTovgDLYf-ZqlGRFZMaF6cvhTRw}
+#    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6IAbYj7BRsNS3CyW8vkjaZsmW9T92Us7ciVbxn1DD06UA}
+#    api-key: ${GEMINI_API_KEY:AQ.Ab8RN6L-cPUD-zYp2YyHBEGrTovgDLYf-ZqlGRFZMaF6cvhTRw}
+    api-key: ${GEMINI_API_KEY}
     # Must be a model served on v1beta generateContent (NOT plain gemini-1.5-flash).
-    model: ${GEMINI_MODEL:gemini-2.5-flash}
-    endpoint: ${GEMINI_ENDPOINT:https://generativelanguage.googleapis.com/v1beta/models}
-    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:30}
-    max-retries: ${GEMINI_MAX_RETRIES:2}
+    model: ${GEMINI_MODEL}
+    endpoint: ${GEMINI_ENDPOINT}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS}
+    max-retries: ${GEMINI_MAX_RETRIES}
 
   mock:
     enabled: ${OCR_MOCK_ENABLED:false}

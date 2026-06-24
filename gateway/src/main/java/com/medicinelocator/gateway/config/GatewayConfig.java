@@ -28,9 +28,7 @@ public class GatewayConfig {
     public CorsWebFilter corsWebFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of(
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://localhost:5174"
+               "*"
         ));
         config.setAllowedMethods(Arrays.asList(
                 HttpMethod.GET.name(),

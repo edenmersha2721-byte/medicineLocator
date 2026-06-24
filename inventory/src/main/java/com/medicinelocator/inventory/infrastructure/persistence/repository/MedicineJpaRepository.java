@@ -22,10 +22,7 @@ public interface MedicineJpaRepository extends JpaRepository<MedicineEntity, UUI
 
     Page<MedicineEntity> findByPharmacyIdAndActiveTrueAndAvailableTrue(UUID pharmacyId, Pageable pageable);
 
-    /**
-     * Cross-pharmacy search using PostgreSQL LIKE on indexed columns.
-     * Restructured evaluation statements to prevent Hibernate from defaulting parameters to bytea.
-     */
+
     @Query("""
             SELECT m FROM MedicineEntity m
             WHERE m.active = true

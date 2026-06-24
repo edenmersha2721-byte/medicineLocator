@@ -270,13 +270,13 @@ spring:
 
         # PUBLIC AUTH ENDPOINTS
         - id: auth-service-public
-          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          uri: ${AUTH_SERVICE_URL}
           predicates:
             - Path=/api/auth/**
 
         # ADMIN ENDPOINTS
         - id: auth-service-admin
-          uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+          uri: ${AUTH_SERVICE_URL}
           predicates:
             - Path=/api/admin/**
           filters:
@@ -284,7 +284,7 @@ spring:
 
         # INVENTORY SERVICE
         - id: inventory-service
-          uri: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+          uri: ${INVENTORY_SERVICE_URL}
           predicates:
             - Path=/api/inventory/**
           filters:
@@ -292,7 +292,7 @@ spring:
 
         # PHARMACY MEDICINES
         - id: pharmacy-medicines-service
-          uri: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+          uri: ${INVENTORY_SERVICE_URL}
           predicates:
             - Path=/pharmacies/**
           filters:
@@ -300,7 +300,7 @@ spring:
 
         # MEDICINE SEARCH
         - id: medicine-search-public
-          uri: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+          uri: ${INVENTORY_SERVICE_URL}
           predicates:
             - Path=/medicines/search
           filters:
@@ -308,7 +308,7 @@ spring:
 
         # SEARCH SERVICE
         - id: search-service
-          uri: ${SEARCH_SERVICE_URL:http://localhost:8083}
+          uri: ${SEARCH_SERVICE_URL}
           predicates:
             - Path=/api/search/**
           filters:
@@ -316,14 +316,14 @@ spring:
 
         # PRESCRIPTION SERVICE
         - id: prescription-service
-          uri: ${PRESCRIPTION_SERVICE_URL:http://localhost:8084}
+          uri: ${PRESCRIPTION_SERVICE_URL}
           predicates:
             - Path=/api/prescriptions/**
           filters:
             - JwtAuth
 
 jwt:
-  secret: ${JWT_SECRET:Y2hhbmdlX21lX2F0X2xlYXN0XzY0X2NoYXJzX2xvbmdfc2VjcmV0X2tleV9mb3JfaHM1MTJfYWxnb3JpdGhtX2hlcmU=}
+  secret: ${JWT_SECRET}
 
 rate-limit:
   default-replenish-rate: 20

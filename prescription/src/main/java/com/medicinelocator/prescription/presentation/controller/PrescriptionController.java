@@ -112,10 +112,7 @@ public class PrescriptionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    /**
-     * GET /api/prescriptions/{id}
-     * Returns a prescription by ID. Only the owning customer or admin may access it.
-     */
+
     @GetMapping("/{id}")
     public ResponseEntity<PrescriptionResponse> getPrescriptionById(@PathVariable UUID id) {
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
@@ -123,17 +120,13 @@ public class PrescriptionController {
         GetPrescriptionQuery query = new GetPrescriptionQuery(id, currentUser.getUserId());
         PrescriptionResponse response = getPrescriptionHandler.handle(query);
 
-        // Enforce ownership after fetch
+
         securityUtils.requireCustomerOwnershipOrAdmin(currentUser, response.getCustomerId());
 
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * GET /api/prescriptions/customer/{customerId}
-     * Returns all prescriptions for a customer.
-     * Customers can only access their own; admins can access any.
-     */
+
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<CustomerPrescriptionsResponse> getCustomerPrescriptions(
             @PathVariable UUID customerId) {
@@ -147,8 +140,6 @@ public class PrescriptionController {
 
         return ResponseEntity.ok(getCustomerPrescriptionsHandler.handle(query));
     }
-
-    // ─── Private helpers ──────────────────────────────────────────────────────
 
     private void validateFileContentType(MultipartFile file) {
         if (file == null || file.isEmpty()) {
