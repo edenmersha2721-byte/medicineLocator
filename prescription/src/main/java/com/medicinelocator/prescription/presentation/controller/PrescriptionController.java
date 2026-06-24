@@ -28,14 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Prescription REST controller.
- *
- * Endpoints:
- *   POST /api/prescriptions/upload                 → upload + OCR + search forward
- *   GET  /api/prescriptions/{id}                   → get single prescription
- *   GET  /api/prescriptions/customer/{customerId}  → list customer's prescriptions
- */
+
 @RestController
 @RequestMapping("/api/prescriptions")
 @Validated
@@ -65,17 +58,7 @@ public class PrescriptionController {
         this.securityUtils = securityUtils;
     }
 
-    /**
-     * POST /api/prescriptions/upload
-     *
-     * Upload a prescription image.
-     * Flow: store → OCR → extract medicines → forward to Search Service → return results.
-     *
-     * @param file       JPG, PNG or PDF prescription image
-     * @param latitude   user latitude (optional, forwarded to Search Service)
-     * @param longitude  user longitude (optional, forwarded to Search Service)
-     * @param radiusKm   search radius (optional, forwarded to Search Service)
-     */
+
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ExtractedMedicinesResponse> uploadPrescription(
             @RequestParam("file") MultipartFile file,

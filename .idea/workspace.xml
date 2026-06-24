@@ -6,6 +6,13 @@
   <component name="ChangeListManager">
     <list default="true" id="fa3d37d5-9c86-433d-8171-e62d2339e352" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth/src/test/java/com/medicinelocator/auth/AuthApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/test/java/com/medicinelocator/auth/AuthApplicationTests.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gateway/src/test/java/com/medicinelocator/gateway/GatewayApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/src/test/java/com/medicinelocator/gateway/GatewayApplicationTests.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/src/test/java/com/medicinelocator/inventory/InventoryApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/test/java/com/medicinelocator/inventory/InventoryApplicationTests.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/controller/PrescriptionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/controller/PrescriptionController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/PrescriptionApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/test/java/com/medicinelocator/prescription/PrescriptionApplicationTests.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/search/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/search/src/test/java/com/medicinelocator/search/SearchApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/test/java/com/medicinelocator/search/SearchApplicationTests.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,6 +46,7 @@
   "keyToString": {
     "Application.AuthApplication.executor": "Run",
     "Application.SearchServiceApplication.executor": "Run",
+    "JUnit.ApprovePharmacyHandlerTest.executor": "Run",
     "Maven.api-gateway [clean].executor": "Run",
     "Maven.api-gateway [compile].executor": "Run",
     "Maven.prescription-service [clean].executor": "Run",
