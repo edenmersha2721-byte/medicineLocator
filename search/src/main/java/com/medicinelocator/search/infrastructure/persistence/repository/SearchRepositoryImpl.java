@@ -20,6 +20,8 @@ public class SearchRepositoryImpl implements SearchService {
     private static final Logger log = LoggerFactory.getLogger(SearchRepositoryImpl.class);
     private static final double METRES_PER_KM = 1000.0;
 
+    private static final double STRICT_NAME_SIMILARITY_THRESHOLD = 0.45;
+
     private final SearchJpaRepository jpaRepository;
 
     public SearchRepositoryImpl(SearchJpaRepository jpaRepository) {
@@ -41,19 +43,19 @@ public class SearchRepositoryImpl implements SearchService {
             Double radiusMetres = radiusKm != null ? radiusKm * METRES_PER_KM : null;
 
             List<Object[]> rows = jpaRepository.searchMedicinesByNameWithLocation(
-                    searchTerm, latitude, longitude, radiusMetres,
+                    searchTerm, STRICT_NAME_SIMILARITY_THRESHOLD, latitude, longitude, radiusMetres,
                     requiresPrescription, category, limit, offset);
             long total = jpaRepository.countSearchMedicinesByNameWithLocation(
-                    searchTerm, latitude, longitude, radiusMetres,
+                    searchTerm, STRICT_NAME_SIMILARITY_THRESHOLD, latitude, longitude, radiusMetres,
                     requiresPrescription, category);
 
             return new PageImpl<>(rows.stream().map(this::mapToNearbyProjection).toList(),
                     pageable, total);
         } else {
             List<Object[]> rows = jpaRepository.searchMedicinesByNameNoLocation(
-                    searchTerm, requiresPrescription, category, limit, offset);
+                    searchTerm, STRICT_NAME_SIMILARITY_THRESHOLD, requiresPrescription, category, limit, offset);
             long total = jpaRepository.countSearchMedicinesByNameNoLocation(
-                    searchTerm, requiresPrescription, category);
+                    searchTerm, STRICT_NAME_SIMILARITY_THRESHOLD, requiresPrescription, category);
 
             return new PageImpl<>(rows.stream().map(this::mapToNearbyProjectionNoDistance).toList(),
                     pageable, total);
@@ -88,9 +90,9 @@ public class SearchRepositoryImpl implements SearchService {
         int offset = (int) pageable.getOffset();
 
         List<Object[]> rows = jpaRepository.searchByPrescriptionMedicines(
-                namesArray, latitude, longitude, radiusMetres, limit, offset);
+                namesArray, STRICT_NAME_SIMILARITY_THRESHOLD, latitude, longitude, radiusMetres, limit, offset);
         long total = jpaRepository.countByPrescriptionMedicines(
-                namesArray, latitude, longitude, radiusMetres);
+                namesArray, STRICT_NAME_SIMILARITY_THRESHOLD, latitude, longitude, radiusMetres);
 
         return new PageImpl<>(rows.stream().map(this::mapToNearbyProjection).toList(),
                 pageable, total);
@@ -98,22 +100,22 @@ public class SearchRepositoryImpl implements SearchService {
 
     private NearbyMedicineProjection mapToNearbyProjection(Object[] row) {
         return new NearbyMedicineProjection(
-                toUUID(row[0]),                      // medicine_id
-                toString(row[1]),                    // medicine_name
-                toString(row[2]),                    // generic_name
-                toString(row[3]),                    // brand_name
-                toString(row[4]),                    // category
-                toBoolean(row[5]),                   // requires_prescription
-                toBigDecimal(row[6]),                // price
-                toInt(row[7]),                       // stock_quantity
-                toBoolean(row[8]),                   // available
-                toUUID(row[9]),                      // pharmacy_id
-                toString(row[10]),                   // pharmacy_name
-                toString(row[11]),                   // address
-                toString(row[12]),                   // city
-                toDouble(row[13]),                   // latitude
-                toDouble(row[14]),                   // longitude
-                toDouble(row[15])                    // distance_meters
+                toUUID(row[0]),
+                toString(row[1]),
+                toString(row[2]),
+                toString(row[3]),
+                toString(row[4]),
+                toBoolean(row[5]),
+                toBigDecimal(row[6]),
+                toInt(row[7]),
+                toBoolean(row[8]),
+                toUUID(row[9]),
+                toString(row[10]),
+                toString(row[11]),
+                toString(row[12]),
+                toDouble(row[13]),
+                toDouble(row[14]),
+                toDouble(row[15])
         );
     }
 
@@ -134,7 +136,7 @@ public class SearchRepositoryImpl implements SearchService {
                 toString(row[12]),
                 toDouble(row[13]),
                 toDouble(row[14]),
-                0.0  // no distance when no location provided
+                0.0
         );
     }
 

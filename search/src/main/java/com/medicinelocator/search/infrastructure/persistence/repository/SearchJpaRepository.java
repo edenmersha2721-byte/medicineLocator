@@ -106,8 +106,12 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
                   OR m.brand_name  % :searchTerm
-                  OR m.search_vector @@ plainto_tsquery('english', :searchTerm)
               )
+              AND GREATEST(
+                  similarity(m.medicine_name, :searchTerm),
+                  similarity(coalesce(m.generic_name, ''), :searchTerm),
+                  similarity(coalesce(m.brand_name, ''), :searchTerm)
+              ) >= :threshold
               AND (:requiresPrescription IS NULL OR m.requires_prescription = :requiresPrescription)
               AND (:category IS NULL OR LOWER(m.category) LIKE LOWER(CONCAT('%', :category, '%')))
             ORDER BY relevance_score DESC
@@ -116,6 +120,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             nativeQuery = true)
     List<Object[]> searchMedicinesByNameNoLocation(
             @Param("searchTerm") String searchTerm,
+            @Param("threshold") double threshold,
             @Param("requiresPrescription") Boolean requiresPrescription,
             @Param("category") String category,
             @Param("limit") int limit,
@@ -129,14 +134,19 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
                   OR m.brand_name  % :searchTerm
-                  OR m.search_vector @@ plainto_tsquery('english', :searchTerm)
               )
+              AND GREATEST(
+                  similarity(m.medicine_name, :searchTerm),
+                  similarity(coalesce(m.generic_name, ''), :searchTerm),
+                  similarity(coalesce(m.brand_name, ''), :searchTerm)
+              ) >= :threshold
               AND (:requiresPrescription IS NULL OR m.requires_prescription = :requiresPrescription)
               AND (:category IS NULL OR LOWER(m.category) LIKE LOWER(CONCAT('%', :category, '%')))
             """,
             nativeQuery = true)
     long countSearchMedicinesByNameNoLocation(
             @Param("searchTerm") String searchTerm,
+            @Param("threshold") double threshold,
             @Param("requiresPrescription") Boolean requiresPrescription,
             @Param("category") String category
     );
@@ -157,8 +167,12 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
                   OR m.brand_name  % :searchTerm
-                  OR m.search_vector @@ plainto_tsquery('english', :searchTerm)
               )
+              AND GREATEST(
+                  similarity(m.medicine_name, :searchTerm),
+                  similarity(coalesce(m.generic_name, ''), :searchTerm),
+                  similarity(coalesce(m.brand_name, ''), :searchTerm)
+              ) >= :threshold
               AND (:requiresPrescription IS NULL OR m.requires_prescription = :requiresPrescription)
               AND (:category IS NULL OR LOWER(m.category) LIKE LOWER(CONCAT('%', :category, '%')))
               AND (:radiusMetres IS NULL OR
@@ -174,6 +188,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             nativeQuery = true)
     List<Object[]> searchMedicinesByNameWithLocation(
             @Param("searchTerm") String searchTerm,
+            @Param("threshold") double threshold,
             @Param("lat") double lat,
             @Param("lng") double lng,
             @Param("radiusMetres") Double radiusMetres,
@@ -190,8 +205,12 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
                   OR m.brand_name  % :searchTerm
-                  OR m.search_vector @@ plainto_tsquery('english', :searchTerm)
               )
+              AND GREATEST(
+                  similarity(m.medicine_name, :searchTerm),
+                  similarity(coalesce(m.generic_name, ''), :searchTerm),
+                  similarity(coalesce(m.brand_name, ''), :searchTerm)
+              ) >= :threshold
               AND (:requiresPrescription IS NULL OR m.requires_prescription = :requiresPrescription)
               AND (:category IS NULL OR LOWER(m.category) LIKE LOWER(CONCAT('%', :category, '%')))
               AND (:radiusMetres IS NULL OR
@@ -205,6 +224,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             nativeQuery = true)
     long countSearchMedicinesByNameWithLocation(
             @Param("searchTerm") String searchTerm,
+            @Param("threshold") double threshold,
             @Param("lat") double lat,
             @Param("lng") double lng,
             @Param("radiusMetres") Double radiusMetres,
@@ -275,10 +295,16 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
               AND EXISTS (
                   SELECT 1 FROM unnest(CAST(:medicineNames AS TEXT[])) AS search_name
-                  WHERE m.medicine_name % search_name
-                     OR m.generic_name  % search_name
-                     OR m.brand_name    % search_name
-                     OR m.search_vector @@ plainto_tsquery('english', search_name)
+                  WHERE (
+                            m.medicine_name % search_name
+                         OR m.generic_name  % search_name
+                         OR m.brand_name    % search_name
+                        )
+                    AND GREATEST(
+                            similarity(m.medicine_name, search_name),
+                            similarity(coalesce(m.generic_name, ''), search_name),
+                            similarity(coalesce(m.brand_name, ''), search_name)
+                        ) >= :threshold
               )
               AND (
                   :lat IS NULL OR :lng IS NULL OR :radiusMetres IS NULL OR
@@ -294,6 +320,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             nativeQuery = true)
     List<Object[]> searchByPrescriptionMedicines(
             @Param("medicineNames") String[] medicineNames,
+            @Param("threshold") double threshold,
             @Param("lat") Double lat,
             @Param("lng") Double lng,
             @Param("radiusMetres") Double radiusMetres,
@@ -306,10 +333,16 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
               AND EXISTS (
                   SELECT 1 FROM unnest(CAST(:medicineNames AS TEXT[])) AS search_name
-                  WHERE m.medicine_name % search_name
-                     OR m.generic_name  % search_name
-                     OR m.brand_name    % search_name
-                     OR m.search_vector @@ plainto_tsquery('english', search_name)
+                  WHERE (
+                            m.medicine_name % search_name
+                         OR m.generic_name  % search_name
+                         OR m.brand_name    % search_name
+                        )
+                    AND GREATEST(
+                            similarity(m.medicine_name, search_name),
+                            similarity(coalesce(m.generic_name, ''), search_name),
+                            similarity(coalesce(m.brand_name, ''), search_name)
+                        ) >= :threshold
               )
               AND (
                   :lat IS NULL OR :lng IS NULL OR :radiusMetres IS NULL OR
@@ -323,6 +356,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             nativeQuery = true)
     long countByPrescriptionMedicines(
             @Param("medicineNames") String[] medicineNames,
+            @Param("threshold") double threshold,
             @Param("lat") Double lat,
             @Param("lng") Double lng,
             @Param("radiusMetres") Double radiusMetres

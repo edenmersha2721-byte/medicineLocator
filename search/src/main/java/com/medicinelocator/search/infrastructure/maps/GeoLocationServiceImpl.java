@@ -22,11 +22,6 @@ public class GeoLocationServiceImpl implements GeoLocationService {
         return latitude >= -90.0 && latitude <= 90.0
                 && longitude >= -180.0 && longitude <= 180.0;
     }
-
-    /**
-     * Builds a PostGIS POINT WKT string.
-     * PostGIS convention: POINT(longitude latitude) — longitude comes FIRST.
-     */
     @Override
     public String toPostGisPoint(double longitude, double latitude) {
         return String.format("POINT(%f %f)", longitude, latitude);

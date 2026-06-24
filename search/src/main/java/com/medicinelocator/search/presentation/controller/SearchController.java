@@ -58,13 +58,6 @@ public class SearchController {
         this.currentUserProvider = currentUserProvider;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // PRIMARY SEARCH: GET /api/v1/search
-    // Fuzzy medicine name search across all pharmacy inventories.
-    // Optionally filtered by user coordinates + radius.
-    // Results ordered by proximity when coordinates are provided.
-    // ─────────────────────────────────────────────────────────────────────────
-
     @Operation(
             summary = "Search medicines across all pharmacies",
             description = """
@@ -119,14 +112,7 @@ public class SearchController {
         request.setLat(lat);
         request.setLng(lng);
         request.setRadiusKm(radiusKm);
-
-        // ─────────────────────────────────────────────────────────────────────────
-        // SECURITY WORKFLOW BLOCK:
-        // Force 'false' here so public string searches never discover
-        // items flagged by pharmacies as requiring a physical prescription.
-        // ─────────────────────────────────────────────────────────────────────────
         request.setRequiresPrescription(false);
-
         request.setCategory(category);
         request.setPage(page);
         request.setSize(size);
@@ -135,11 +121,6 @@ public class SearchController {
         return ResponseEntity.ok(searchMedicineByNameHandler.handle(searchQuery));
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // NEARBY PHARMACIES: GET /api/v1/search/nearby
-    // Discover pharmacies near user's location regardless of medicine.
-    // Results ordered by distance (nearest first).
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Operation(
             summary = "Find nearby pharmacies",
@@ -184,13 +165,6 @@ public class SearchController {
         SearchNearbyPharmaciesQuery query = searchMapper.toSearchNearbyPharmaciesQuery(request);
         return ResponseEntity.ok(searchNearbyPharmaciesHandler.handle(query));
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // PRESCRIPTION SEARCH: POST /api/v1/search/prescription
-    // Called by Prescription Service via internal REST call.
-    // Accepts multiple medicine names from a prescription and finds nearby
-    // pharmacies stocking each medicine.
-    // ─────────────────────────────────────────────────────────────────────────
 
     @Operation(
             summary = "Batch medicine search for prescription",
