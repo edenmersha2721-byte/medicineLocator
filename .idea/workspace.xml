@@ -5,37 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="fa3d37d5-9c86-433d-8171-e62d2339e352" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/auth/.env" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/gateway/.env" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/inventory/.env" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/prescription/.env" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/search/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.env" beforeDir="false" afterPath="$PROJECT_DIR$/.env" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/auth/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/auth/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/AuthApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/java/com/medicinelocator/auth/AuthApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/auth/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/auth/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gateway/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gateway/src/main/java/com/medicinelocator/gateway/GatewayApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/src/main/java/com/medicinelocator/gateway/GatewayApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gateway/src/main/java/com/medicinelocator/gateway/config/GatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/src/main/java/com/medicinelocator/gateway/config/GatewayConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/gateway/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/gateway/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/InventoryServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/InventoryServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/MedicineJpaRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/MedicineJpaRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/MedicineRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/MedicineRepositoryImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/PharmacyInventoryRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/java/com/medicinelocator/inventory/infrastructure/persistence/repository/PharmacyInventoryRepositoryImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/PrescriptionServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/PrescriptionServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/client/SearchServiceRestClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/client/SearchServiceRestClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/matching/FuzzyMedicineMatchingService.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/matching/FuzzyMedicineMatchingService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiVisionProvider.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/infrastructure/ocr/GeminiVisionProvider.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/controller/PrescriptionController.java" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/java/com/medicinelocator/prescription/presentation/controller/PrescriptionController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/prescription/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/prescription/src/main/resources/application.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/search/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/search/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/SearchServiceApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/SearchServiceApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/infrastructure/persistence/repository/SearchRepositoryImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/java/com/medicinelocator/search/infrastructure/persistence/repository/SearchRepositoryImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/search/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/search/src/main/resources/application.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
