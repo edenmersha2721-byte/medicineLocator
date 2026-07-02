@@ -322,6 +322,14 @@ spring:
           filters:
             - JwtAuth
 
+        # HOSPITAL CONNECTIONS (verification directory — admin)
+        - id: hospital-connections-service
+          uri: ${PRESCRIPTION_SERVICE_URL}
+          predicates:
+            - Path=/api/hospital-connections/**
+          filters:
+            - JwtAuth
+
 jwt:
   secret: ${JWT_SECRET}
 

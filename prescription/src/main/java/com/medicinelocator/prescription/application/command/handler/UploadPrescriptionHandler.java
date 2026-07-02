@@ -7,11 +7,13 @@ import com.medicinelocator.prescription.application.service.MedicineExtractorSer
 import com.medicinelocator.prescription.application.service.OcrService;
 import com.medicinelocator.prescription.application.service.PrescriptionService;
 import com.medicinelocator.prescription.application.service.SearchServiceClient;
+import com.medicinelocator.prescription.application.verification.PrescriptionVerificationService;
 import com.medicinelocator.prescription.domain.enums.PrescriptionStatus;
 import com.medicinelocator.prescription.domain.exception.InvalidPrescriptionException;
 import com.medicinelocator.prescription.domain.exception.OcrProcessingException;
 import com.medicinelocator.prescription.domain.model.ExtractedMedicine;
 import com.medicinelocator.prescription.domain.model.Prescription;
+import com.medicinelocator.prescription.domain.model.VerificationOutcome;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -32,17 +34,20 @@ public class UploadPrescriptionHandler {
     private final MedicineExtractorService medicineExtractorService;
     private final ImageStoragePort imageStoragePort;
     private final SearchServiceClient searchServiceClient;
+    private final PrescriptionVerificationService prescriptionVerificationService;
 
     public UploadPrescriptionHandler(PrescriptionService prescriptionService,
                                      OcrService ocrService,
                                      MedicineExtractorService medicineExtractorService,
                                      ImageStoragePort imageStoragePort,
-                                     SearchServiceClient searchServiceClient) {
+                                     SearchServiceClient searchServiceClient,
+                                     PrescriptionVerificationService prescriptionVerificationService) {
         this.prescriptionService = prescriptionService;
         this.ocrService = ocrService;
         this.medicineExtractorService = medicineExtractorService;
         this.imageStoragePort = imageStoragePort;
         this.searchServiceClient = searchServiceClient;
+        this.prescriptionVerificationService = prescriptionVerificationService;
     }
 
     @Transactional
@@ -77,6 +82,30 @@ public class UploadPrescriptionHandler {
                 LocalDateTime.now()
         );
         prescription = prescriptionService.save(prescription);
+
+        // STEP 2.5 — VERIFICATION GATE: confirm this prescription exists at its
+        // issuing hospital before doing any medicine extraction or pharmacy search.
+        // Uses a SEPARATE identity-extraction pass; the medicine flow below is untouched.
+        VerificationOutcome verification = prescriptionVerificationService.verify(command.getFile());
+        if (!verification.isValid()) {
+            log.info("Verification gate stopped processing: prescriptionId={} status={} message={}",
+                    prescriptionId, verification.getStatus(), verification.getMessage());
+            prescription.markFailed();
+            prescriptionService.update(prescription);
+            MDC.remove("prescriptionId");
+            MDC.remove("customerId");
+
+            ExtractedMedicinesResponse rejected = new ExtractedMedicinesResponse();
+            rejected.setPrescriptionId(prescriptionId);
+            rejected.setExtractedMedicines(List.of());
+            rejected.setPharmacyResults(null);
+            rejected.setVerified(false);
+            rejected.setVerificationMessage(verification.getMessage());
+            rejected.setMessage(verification.getMessage());
+            return rejected;
+        }
+        log.info("Verification gate passed: prescriptionId={} hospitalId={} issuingRxId={}",
+                prescriptionId, verification.getHospitalId(), verification.getPrescriptionId());
 
         // STEP 3 — OCR / Vision extraction (Gemini Vision by default)
         String rawExtractionOutput;
@@ -147,6 +176,8 @@ public class UploadPrescriptionHandler {
         response.setPrescriptionId(prescriptionId);
         response.setExtractedMedicines(normalizedNames);
         response.setPharmacyResults(pharmacyResults);
+        response.setVerified(true);
+        response.setVerificationMessage(verification.getMessage());
         response.setMessage(
                 normalizedNames.isEmpty()
                         ? "No medicine names could be extracted from the prescription image"
