@@ -33,8 +33,30 @@ public class AdminRepositoryImpl implements AdminService {
         return jpaRepository.findAll().stream().map(this::toDomain).toList();
     }
 
+    @Override
+    public Admin save(Admin admin) {
+        return toDomain(jpaRepository.save(toEntity(admin)));
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return jpaRepository.existsByEmail(email);
+    }
+
+    private AdminEntity toEntity(Admin admin) {
+        AdminEntity entity = new AdminEntity();
+        entity.setId(admin.getId());
+        entity.setEmail(admin.getEmail());
+        entity.setPasswordHash(admin.getPasswordHash());
+        entity.setFirstName(admin.getFirstName());
+        entity.setLastName(admin.getLastName());
+        entity.setRole(admin.getRole());
+        entity.setAccountStatus(admin.getAccountStatus());
+        return entity;
+    }
+
     private Admin toDomain(AdminEntity entity) {
-        return new Admin(
+        Admin admin = new Admin(
                 entity.getId(),
                 entity.getEmail(),
                 entity.getPasswordHash(),
@@ -44,5 +66,7 @@ public class AdminRepositoryImpl implements AdminService {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+        admin.setRole(entity.getRole());
+        return admin;
     }
 }

@@ -66,6 +66,18 @@ public class PharmacyEntity {
     @Column(name = "locked_until")
     private LocalDateTime lockedUntil;
 
+    @Column(name = "strike_count", nullable = false, columnDefinition = "integer not null default 0")
+    private int strikeCount;
+
+    @Column(name = "suspended_until")
+    private LocalDateTime suspendedUntil;
+
+    @Column(name = "subscription_status", length = 20)
+    private String subscriptionStatus;
+
+    @Column(name = "subscribed_until")
+    private LocalDateTime subscribedUntil;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -130,6 +142,18 @@ public class PharmacyEntity {
 
     public LocalDateTime getLockedUntil() { return lockedUntil; }
     public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
+
+    public int getStrikeCount() { return strikeCount; }
+    public void setStrikeCount(int strikeCount) { this.strikeCount = strikeCount; }
+
+    public LocalDateTime getSuspendedUntil() { return suspendedUntil; }
+    public void setSuspendedUntil(LocalDateTime suspendedUntil) { this.suspendedUntil = suspendedUntil; }
+
+    public String getSubscriptionStatus() { return subscriptionStatus; }
+    public void setSubscriptionStatus(String subscriptionStatus) { this.subscriptionStatus = subscriptionStatus; }
+
+    public LocalDateTime getSubscribedUntil() { return subscribedUntil; }
+    public void setSubscribedUntil(LocalDateTime subscribedUntil) { this.subscribedUntil = subscribedUntil; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

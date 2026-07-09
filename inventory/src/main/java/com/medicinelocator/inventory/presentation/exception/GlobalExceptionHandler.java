@@ -68,6 +68,14 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), LocalDateTime.now(), null));
     }
 
+    @ExceptionHandler(SubscriptionRequiredException.class)
+    public ResponseEntity<ErrorDetails> handleSubscriptionRequired(
+            SubscriptionRequiredException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(new ErrorDetails(
+                HttpStatus.PAYMENT_REQUIRED.value(), "Subscription Required", ex.getMessage(),
+                request.getRequestURI(), LocalDateTime.now(), null));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorDetails> handleIllegalArgument(
             IllegalArgumentException ex, HttpServletRequest request) {

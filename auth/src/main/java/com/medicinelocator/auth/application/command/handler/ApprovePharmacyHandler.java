@@ -3,6 +3,7 @@ package com.medicinelocator.auth.application.command.handler;
 import com.medicinelocator.auth.application.command.ApprovePharmacyCommand;
 import com.medicinelocator.auth.application.service.NotificationNotifier;
 import com.medicinelocator.auth.application.service.PharmacyService;
+import com.medicinelocator.auth.application.service.SubscriptionTrialNotifier;
 import com.medicinelocator.auth.domain.exception.PharmacyNotFoundException;
 import com.medicinelocator.auth.domain.model.Pharmacy;
 import org.slf4j.Logger;
@@ -17,11 +18,14 @@ public class ApprovePharmacyHandler {
 
     private final PharmacyService pharmacyService;
     private final NotificationNotifier notificationNotifier;
+    private final SubscriptionTrialNotifier subscriptionTrialNotifier;
 
     public ApprovePharmacyHandler(PharmacyService pharmacyService,
-                                  NotificationNotifier notificationNotifier) {
+                                  NotificationNotifier notificationNotifier,
+                                  SubscriptionTrialNotifier subscriptionTrialNotifier) {
         this.pharmacyService = pharmacyService;
         this.notificationNotifier = notificationNotifier;
+        this.subscriptionTrialNotifier = subscriptionTrialNotifier;
     }
 
 
@@ -44,6 +48,9 @@ public class ApprovePharmacyHandler {
                 "Great news! Your pharmacy '" + updated.getPharmacyName()
                         + "' has been approved. You can now manage your inventory.",
                 "/pharmacy/dashboard");
+
+        // Kick off the free trial in the Payment Service (best-effort).
+        subscriptionTrialNotifier.startTrial(updated.getId());
 
         return updated;
     }

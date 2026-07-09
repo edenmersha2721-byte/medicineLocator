@@ -83,6 +83,9 @@ search-service:
 notification-service:
   url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
 
+payment-service:
+  url: ${PAYMENT_SERVICE_URL:http://localhost:8088}
+
 management:
   endpoints:
     web:

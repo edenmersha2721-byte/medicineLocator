@@ -1,6 +1,7 @@
 package com.medicinelocator.auth.infrastructure.persistence.entity;
 
 import com.medicinelocator.auth.domain.enums.AccountStatus;
+import com.medicinelocator.auth.domain.enums.Role;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -28,6 +29,10 @@ public class AdminEntity {
 
     @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", nullable = false, length = 20, columnDefinition = "varchar(20) not null default 'ADMIN'")
+    private Role role = Role.ADMIN;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false, length = 20)
@@ -64,6 +69,9 @@ public class AdminEntity {
 
     public String getLastName() { return lastName; }
     public void setLastName(String lastName) { this.lastName = lastName; }
+
+    public Role getRole() { return role; }
+    public void setRole(Role role) { this.role = role; }
 
     public AccountStatus getAccountStatus() { return accountStatus; }
     public void setAccountStatus(AccountStatus accountStatus) { this.accountStatus = accountStatus; }

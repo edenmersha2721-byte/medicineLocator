@@ -13,6 +13,7 @@ public class Admin {
     private String passwordHash;
     private String firstName;
     private String lastName;
+    private Role role = Role.ADMIN;
     private AccountStatus accountStatus;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -33,9 +34,25 @@ public class Admin {
         this.updatedAt = updatedAt;
     }
 
-    public Role getRole() {
-        return Role.ADMIN;
+    /** Factory for creating a new admin/sub-admin with an explicit role. */
+    public static Admin create(String email, String passwordHash, String firstName,
+                               String lastName, Role role) {
+        Admin admin = new Admin();
+        admin.email = email;
+        admin.passwordHash = passwordHash;
+        admin.firstName = firstName;
+        admin.lastName = lastName;
+        admin.role = role;
+        admin.accountStatus = AccountStatus.ACTIVE;
+        return admin;
     }
+
+    /** The admin's role. Defaults to super ADMIN for legacy rows with no role set. */
+    public Role getRole() {
+        return role != null ? role : Role.ADMIN;
+    }
+
+    public void setRole(Role role) { this.role = role; }
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }

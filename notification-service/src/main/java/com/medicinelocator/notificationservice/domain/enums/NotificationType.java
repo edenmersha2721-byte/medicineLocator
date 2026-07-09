@@ -22,6 +22,22 @@ public enum NotificationType {
 
     // ---- System admin ----
     NEW_PHARMACY_PENDING,       // a new pharmacy registered and awaits approval
+    NEW_REPORT_FLAGGED,         // a pharmacy crossed the report threshold and needs review
+
+    // ---- Reports / moderation ----
+    COMPLAINT_RECEIVED,         // a customer filed a report against the pharmacy
+    NEW_REPORT_SUBMITTED,       // a new report was filed (per-report alert to report admins)
+    PHARMACY_RESPONDED,         // a pharmacy replied to a report (alert to report admins)
+    PHARMACY_WARNED,            // admin issued a formal warning (strike) to the pharmacy
+    PHARMACY_SUSPENDED,         // admin temporarily suspended the pharmacy
+    COMPLAINT_RESOLVED,         // the reporter's complaint was reviewed/closed
+
+    // ---- Subscription / billing ----
+    TRIAL_STARTED,              // free trial began for a newly approved pharmacy
+    SUBSCRIPTION_ACTIVATED,     // a paid subscription is now active
+    SUBSCRIPTION_EXPIRING_SOON, // subscription will expire within the reminder window
+    SUBSCRIPTION_EXPIRED,       // subscription lapsed; pharmacy hidden until they renew
+    PAYMENT_FAILED,             // a subscription payment could not be confirmed
 
     // ---- Fallback ----
     GENERAL

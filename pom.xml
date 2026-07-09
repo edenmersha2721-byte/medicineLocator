@@ -20,6 +20,8 @@
         <module>prescription</module>
         <module>search</module>
         <module>notification-service</module>
+        <module>report-service</module>
+        <module>Payment-service</module>
     </modules>
 
 </project>

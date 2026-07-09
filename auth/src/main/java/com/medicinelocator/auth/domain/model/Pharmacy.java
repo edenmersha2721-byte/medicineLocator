@@ -25,6 +25,10 @@ public class Pharmacy {
     private boolean isOpen = false;
     private int failedLoginAttempts;
     private LocalDateTime lockedUntil;
+    private int strikeCount;
+    private LocalDateTime suspendedUntil;
+    private String subscriptionStatus;      // NONE | TRIAL | ACTIVE | EXPIRED (owned by payment-service)
+    private LocalDateTime subscribedUntil;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -121,6 +125,58 @@ public class Pharmacy {
         this.updatedAt = LocalDateTime.now();
     }
 
+    /**
+     * Temporarily suspend the pharmacy for the given number of days. While
+     * suspended it cannot log in and is treated as closed (hidden from search).
+     */
+    public void suspend(int days) {
+        this.accountStatus = AccountStatus.SUSPENDED;
+        this.suspendedUntil = LocalDateTime.now().plusDays(days);
+        this.isOpen = false;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /** Lift an active suspension and reactivate the account. */
+    public void liftSuspension() {
+        this.accountStatus = AccountStatus.ACTIVE;
+        this.suspendedUntil = null;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /** Record a strike (formal warning) against the pharmacy. */
+    public void addStrike() {
+        this.strikeCount++;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /** Apply subscription state pushed by the Payment Service. */
+    public void applySubscription(String status, LocalDateTime subscribedUntil) {
+        this.subscriptionStatus = status;
+        this.subscribedUntil = subscribedUntil;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    /** Whether the pharmacy currently has an active subscription or trial. */
+    public boolean isSubscriptionActive() {
+        return subscribedUntil != null && subscribedUntil.isAfter(LocalDateTime.now());
+    }
+
+    /**
+     * Whether the pharmacy is currently suspended. Lazily auto-lifts an expired
+     * suspension (mirrors {@link #isAccountLocked()}).
+     */
+    public boolean isSuspended() {
+        if (accountStatus == AccountStatus.SUSPENDED) {
+            if (suspendedUntil != null && LocalDateTime.now().isAfter(suspendedUntil)) {
+                this.accountStatus = AccountStatus.ACTIVE;
+                this.suspendedUntil = null;
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
@@ -168,6 +224,18 @@ public class Pharmacy {
 
     public LocalDateTime getLockedUntil() { return lockedUntil; }
     public void setLockedUntil(LocalDateTime lockedUntil) { this.lockedUntil = lockedUntil; }
+
+    public int getStrikeCount() { return strikeCount; }
+    public void setStrikeCount(int strikeCount) { this.strikeCount = strikeCount; }
+
+    public LocalDateTime getSuspendedUntil() { return suspendedUntil; }
+    public void setSuspendedUntil(LocalDateTime suspendedUntil) { this.suspendedUntil = suspendedUntil; }
+
+    public String getSubscriptionStatus() { return subscriptionStatus; }
+    public void setSubscriptionStatus(String subscriptionStatus) { this.subscriptionStatus = subscriptionStatus; }
+
+    public LocalDateTime getSubscribedUntil() { return subscribedUntil; }
+    public void setSubscribedUntil(LocalDateTime subscribedUntil) { this.subscribedUntil = subscribedUntil; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

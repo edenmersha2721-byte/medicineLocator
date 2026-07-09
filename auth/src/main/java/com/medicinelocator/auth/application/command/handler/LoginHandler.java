@@ -127,6 +127,11 @@ public class LoginHandler {
             throw new PharmacyNotApprovedException("Pharmacy account is pending approval by admin.");
         }
 
+        if (pharmacy.isSuspended()) {
+            throw new AccountLockedException(
+                    "Your pharmacy is temporarily suspended until " + pharmacy.getSuspendedUntil() + ".");
+        }
+
         if (pharmacy.getAccountStatus() != AccountStatus.ACTIVE) {
             throw new AccountLockedException("Account is not active.");
         }
@@ -161,9 +166,9 @@ public class LoginHandler {
 
         log.info("✅ Admin login successful: {}", admin.getEmail());
 
-        String accessToken = tokenService.generateAccessToken(admin.getId(), admin.getEmail(), Role.ADMIN);
-        RefreshToken refreshToken = tokenService.generateRefreshToken(admin.getId(), Role.ADMIN);
+        String accessToken = tokenService.generateAccessToken(admin.getId(), admin.getEmail(), admin.getRole());
+        RefreshToken refreshToken = tokenService.generateRefreshToken(admin.getId(), admin.getRole());
 
-        return new AuthResponse(accessToken, refreshToken.getTokenHash(), "Bearer", accessTokenExpiration, "ADMIN");
+        return new AuthResponse(accessToken, refreshToken.getTokenHash(), "Bearer", accessTokenExpiration, admin.getRole().name());
     }
 }

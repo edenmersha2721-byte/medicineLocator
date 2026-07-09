@@ -11,4 +11,6 @@ import java.util.UUID;
 public interface AdminJpaRepository extends JpaRepository<AdminEntity, UUID> {
 
     Optional<AdminEntity> findByEmail(String email);
+
+    boolean existsByEmail(String email);
 }

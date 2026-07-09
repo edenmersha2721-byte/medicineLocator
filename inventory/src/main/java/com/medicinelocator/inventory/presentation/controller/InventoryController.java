@@ -8,6 +8,8 @@ import com.medicinelocator.inventory.application.dto.response.*;
 import com.medicinelocator.inventory.application.mapper.MedicineMapper;
 import com.medicinelocator.inventory.application.query.*;
 import com.medicinelocator.inventory.application.query.handler.*;
+import com.medicinelocator.inventory.application.service.SubscriptionAccessChecker;
+import com.medicinelocator.inventory.domain.exception.SubscriptionRequiredException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.security.CurrentUser;
 import com.medicinelocator.inventory.infrastructure.security.CurrentUserProvider;
@@ -37,6 +39,7 @@ public class InventoryController {
     private final MedicineMapper medicineMapper;
     private final CurrentUserProvider currentUserProvider;
     private final SecurityUtils securityUtils;
+    private final SubscriptionAccessChecker subscriptionAccessChecker;
 
     public InventoryController(AddMedicineHandler addMedicineHandler,
                                UpdateStockHandler updateStockHandler,
@@ -47,7 +50,8 @@ public class InventoryController {
                                SearchMedicinesHandler searchMedicinesHandler,
                                MedicineMapper medicineMapper,
                                CurrentUserProvider currentUserProvider,
-                               SecurityUtils securityUtils) {
+                               SecurityUtils securityUtils,
+                               SubscriptionAccessChecker subscriptionAccessChecker) {
         this.addMedicineHandler = addMedicineHandler;
         this.updateStockHandler = updateStockHandler;
         this.deductStockHandler = deductStockHandler;
@@ -58,6 +62,20 @@ public class InventoryController {
         this.medicineMapper = medicineMapper;
         this.currentUserProvider = currentUserProvider;
         this.securityUtils = securityUtils;
+        this.subscriptionAccessChecker = subscriptionAccessChecker;
+    }
+
+    /**
+     * Subscription paywall: a pharmacy without an active subscription/trial may
+     * not modify its inventory (add/update/deduct/remove). Read-only endpoints
+     * stay open so it can still see its catalogue and log in to subscribe.
+     */
+    private void requireActiveSubscription(UUID pharmacyId) {
+        if (!subscriptionAccessChecker.hasActiveSubscription(pharmacyId)) {
+            throw new SubscriptionRequiredException(
+                    "Your free trial or subscription has ended. Please subscribe to manage inventory, "
+                            + "use the system, and appear in customer search.");
+        }
     }
 
 
@@ -68,6 +86,7 @@ public class InventoryController {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
         securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        requireActiveSubscription(pharmacyId);
 
         AddMedicineCommand command = medicineMapper.toAddMedicineCommand(pharmacyId, request);
         Medicine medicine = addMedicineHandler.handle(command);
@@ -83,6 +102,7 @@ public class InventoryController {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
         securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        requireActiveSubscription(pharmacyId);
 
         UpdateStockCommand command = medicineMapper.toUpdateStockCommand(pharmacyId, medicineId, request);
         Medicine medicine = updateStockHandler.handle(command);
@@ -97,6 +117,7 @@ public class InventoryController {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
         securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        requireActiveSubscription(pharmacyId);
 
         removeMedicineHandler.handle(new RemoveMedicineCommand(pharmacyId, medicineId));
         return ResponseEntity.ok(new MessageResponse("Medicine removed successfully"));
@@ -111,6 +132,7 @@ public class InventoryController {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
         securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        requireActiveSubscription(pharmacyId);
 
         DeductStockCommand command = new DeductStockCommand(pharmacyId, medicineId, amount);
         Medicine medicine = deductStockHandler.handle(command);

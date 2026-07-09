@@ -1,6 +1,7 @@
 package com.medicinelocator.auth.infrastructure.persistence.repository;
 
 import com.medicinelocator.auth.application.service.PharmacyService;
+import com.medicinelocator.auth.domain.enums.AccountStatus;
 import com.medicinelocator.auth.domain.enums.PharmacyStatus;
 import com.medicinelocator.auth.domain.model.Pharmacy;
 import com.medicinelocator.auth.infrastructure.persistence.entity.PharmacyEntity;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +67,15 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         return jpaRepository.findAll().stream().map(this::toDomain).toList();
     }
 
+    @Override
+    public List<Pharmacy> findExpiredSuspensions(LocalDateTime now) {
+        return jpaRepository
+                .findByAccountStatusAndSuspendedUntilBefore(AccountStatus.SUSPENDED, now)
+                .stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
     private PharmacyEntity toEntity(Pharmacy pharmacy) {
         PharmacyEntity entity = new PharmacyEntity();
         entity.setId(pharmacy.getId());
@@ -83,6 +94,10 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         entity.setOpen(pharmacy.isOpen());
         entity.setFailedLoginAttempts(pharmacy.getFailedLoginAttempts());
         entity.setLockedUntil(pharmacy.getLockedUntil());
+        entity.setStrikeCount(pharmacy.getStrikeCount());
+        entity.setSuspendedUntil(pharmacy.getSuspendedUntil());
+        entity.setSubscriptionStatus(pharmacy.getSubscriptionStatus());
+        entity.setSubscribedUntil(pharmacy.getSubscribedUntil());
         return entity;
     }
 
@@ -102,6 +117,10 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         entity.setOpen(pharmacy.isOpen());
         entity.setFailedLoginAttempts(pharmacy.getFailedLoginAttempts());
         entity.setLockedUntil(pharmacy.getLockedUntil());
+        entity.setStrikeCount(pharmacy.getStrikeCount());
+        entity.setSuspendedUntil(pharmacy.getSuspendedUntil());
+        entity.setSubscriptionStatus(pharmacy.getSubscriptionStatus());
+        entity.setSubscribedUntil(pharmacy.getSubscribedUntil());
     }
 
     private Pharmacy toDomain(PharmacyEntity entity) {
@@ -125,6 +144,10 @@ public class PharmacyRepositoryImpl implements PharmacyService {
                 entity.getUpdatedAt()
         );
         pharmacy.setOpen(entity.isOpen());
+        pharmacy.setStrikeCount(entity.getStrikeCount());
+        pharmacy.setSuspendedUntil(entity.getSuspendedUntil());
+        pharmacy.setSubscriptionStatus(entity.getSubscriptionStatus());
+        pharmacy.setSubscribedUntil(entity.getSubscribedUntil());
         return pharmacy;
     }
 }

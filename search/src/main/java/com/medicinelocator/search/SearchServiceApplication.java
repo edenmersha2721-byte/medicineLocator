@@ -13,6 +13,7 @@ public class SearchServiceApplication {
                 .ignoreIfMissing()
                 .load()
                 .entries()
+
                 .forEach(e -> System.setProperty(e.getKey(), e.getValue()));
         SpringApplication.run(SearchServiceApplication.class, args);
     }

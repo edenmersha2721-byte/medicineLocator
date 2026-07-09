@@ -1,13 +1,19 @@
 package com.medicinelocator.auth.presentation.controller;
 
 import com.medicinelocator.auth.application.command.ApprovePharmacyCommand;
+import com.medicinelocator.auth.application.command.CreateReportAdminCommand;
 import com.medicinelocator.auth.application.command.RejectPharmacyCommand;
 import com.medicinelocator.auth.application.command.handler.ApprovePharmacyHandler;
+import com.medicinelocator.auth.application.command.handler.CreateReportAdminHandler;
 import com.medicinelocator.auth.application.command.handler.RejectPharmacyHandler;
+import com.medicinelocator.auth.application.dto.request.CreateReportAdminRequest;
+import com.medicinelocator.auth.application.dto.response.AdminAccountResponse;
 import com.medicinelocator.auth.application.dto.response.PagedResponse;
 import com.medicinelocator.auth.application.dto.response.PharmacyAdminResponse;
 import com.medicinelocator.auth.application.dto.response.UserAdminResponse;
 import com.medicinelocator.auth.application.mapper.AdminMapper;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import com.medicinelocator.auth.application.query.GetAllUsersQuery;
 import com.medicinelocator.auth.application.query.GetPharmaciesQuery;
 import com.medicinelocator.auth.application.query.GetPharmacyByIdQuery;
@@ -36,6 +42,7 @@ public class AdminController {
     private final ApprovePharmacyHandler approvePharmacyHandler;
     private final RejectPharmacyHandler rejectPharmacyHandler;
     private final GetAllUsersHandler getAllUsersHandler;
+    private final CreateReportAdminHandler createReportAdminHandler;
     private final AdminMapper adminMapper;
 
     public AdminController(GetPharmaciesHandler getPharmaciesHandler,
@@ -43,12 +50,14 @@ public class AdminController {
                            ApprovePharmacyHandler approvePharmacyHandler,
                            RejectPharmacyHandler rejectPharmacyHandler,
                            GetAllUsersHandler getAllUsersHandler,
+                           CreateReportAdminHandler createReportAdminHandler,
                            AdminMapper adminMapper) {
         this.getPharmaciesHandler = getPharmaciesHandler;
         this.getPharmacyByIdHandler = getPharmacyByIdHandler;
         this.approvePharmacyHandler = approvePharmacyHandler;
         this.rejectPharmacyHandler = rejectPharmacyHandler;
         this.getAllUsersHandler = getAllUsersHandler;
+        this.createReportAdminHandler = createReportAdminHandler;
         this.adminMapper = adminMapper;
     }
 
@@ -96,5 +105,23 @@ public class AdminController {
 
         GetAllUsersQuery query = new GetAllUsersQuery(page, size);
         return ResponseEntity.ok(getAllUsersHandler.handle(query));
+    }
+
+    /**
+     * Create a REPORT_ADMIN sub-admin. Only the super admin (ROLE_ADMIN) may
+     * do this — sub-admins cannot create other admins.
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/report-admins")
+    public ResponseEntity<AdminAccountResponse> createReportAdmin(
+            @Valid @RequestBody CreateReportAdminRequest request) {
+
+        AdminAccountResponse response = AdminAccountResponse.from(
+                createReportAdminHandler.handle(new CreateReportAdminCommand(
+                        request.getEmail(),
+                        request.getPassword(),
+                        request.getFirstName(),
+                        request.getLastName())));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

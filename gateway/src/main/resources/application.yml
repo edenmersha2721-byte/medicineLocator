@@ -283,6 +283,23 @@ spring:
           predicates:
             - Path=/api/auth/**
 
+        # REPORT SERVICE — ADMIN MODERATION (must precede auth-service-admin so
+        # /api/admin/reports/** goes to the report service, not auth)
+        - id: report-service-admin
+          uri: ${REPORT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/admin/reports/**
+          filters:
+            - JwtAuth
+
+        # PAYMENT SERVICE — ADMIN billing/coupons (must precede auth-service-admin)
+        - id: payment-service-admin
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8088}
+          predicates:
+            - Path=/api/admin/subscriptions/**,/api/admin/payments/**,/api/admin/coupons/**
+          filters:
+            - JwtAuth
+
         # ADMIN ENDPOINTS
         - id: auth-service-admin
           uri: ${AUTH_SERVICE_URL}
@@ -344,6 +361,37 @@ spring:
           uri: ${NOTIFICATION_SERVICE_URL}
           predicates:
             - Path=/api/notifications/**
+          filters:
+            - JwtAuth
+
+        # REPORT SERVICE — CUSTOMER reporting
+        - id: report-service-customer
+          uri: ${REPORT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/reports/**
+          filters:
+            - JwtAuth
+
+        # REPORT SERVICE — PHARMACY view/respond
+        - id: report-service-pharmacy
+          uri: ${REPORT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/pharmacy/reports/**
+          filters:
+            - JwtAuth
+
+        # PAYMENT SERVICE — Chapa webhook (PUBLIC: no JwtAuth, Chapa has no token;
+        # the service verifies the payment with Chapa server-side before acting)
+        - id: payment-service-webhook
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8088}
+          predicates:
+            - Path=/api/payments/webhook
+
+        # PAYMENT SERVICE — PHARMACY subscriptions
+        - id: payment-service-subscriptions
+          uri: ${PAYMENT_SERVICE_URL:http://localhost:8088}
+          predicates:
+            - Path=/api/subscriptions/**
           filters:
             - JwtAuth
 

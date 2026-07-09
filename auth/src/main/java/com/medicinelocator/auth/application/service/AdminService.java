@@ -14,4 +14,8 @@ public interface AdminService {
 
 
     List<Admin> findAll();
+
+    Admin save(Admin admin);
+
+    boolean existsByEmail(String email);
 }
