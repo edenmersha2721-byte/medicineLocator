@@ -17,13 +17,15 @@ public class PharmacyProfileResponse {
     private double longitude;
     private String licenseNumber;
     private String phoneNumber;
+    private boolean open;
 
     public PharmacyProfileResponse() {
     }
 
     public PharmacyProfileResponse(UUID pharmacyId, String pharmacyName, String email,
                                    String address, String city, double latitude,
-                                   double longitude, String licenseNumber, String phoneNumber) {
+                                   double longitude, String licenseNumber, String phoneNumber,
+                                   boolean open) {
         this.pharmacyId = pharmacyId;
         this.pharmacyName = pharmacyName;
         this.email = email;
@@ -33,6 +35,7 @@ public class PharmacyProfileResponse {
         this.longitude = longitude;
         this.licenseNumber = licenseNumber;
         this.phoneNumber = phoneNumber;
+        this.open = open;
     }
 
     public UUID getPharmacyId() { return pharmacyId; }
@@ -61,4 +64,7 @@ public class PharmacyProfileResponse {
 
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+
+    public boolean isOpen() { return open; }
+    public void setOpen(boolean open) { this.open = open; }
 }

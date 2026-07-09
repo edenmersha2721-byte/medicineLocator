@@ -154,6 +154,9 @@ search-service:
   timeout-seconds: ${SEARCH_SERVICE_TIMEOUT_SECONDS:10}
   prescription-search-path: /api/search/prescription
 
+notification-service:
+  url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+
 management:
   endpoints:
     web:

@@ -5,6 +5,7 @@ import com.medicinelocator.inventory.application.dto.response.PharmacyProfileRes
 import com.medicinelocator.inventory.application.service.MedicineService;
 import com.medicinelocator.inventory.application.service.PharmacyProfileService;
 import com.medicinelocator.inventory.application.service.SearchIndexClient;
+import com.medicinelocator.inventory.application.service.StockNotificationPublisher;
 import com.medicinelocator.inventory.domain.exception.MedicineNotFoundException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.redis.InventoryCacheService;
@@ -22,15 +23,18 @@ public class DeductStockHandler {
     private final PharmacyProfileService pharmacyProfileService;
     private final SearchIndexClient searchIndexClient;
     private final InventoryCacheService cacheService;
+    private final StockNotificationPublisher stockNotificationPublisher;
 
     public DeductStockHandler(MedicineService medicineService,
                               PharmacyProfileService pharmacyProfileService,
                               SearchIndexClient searchIndexClient,
-                              InventoryCacheService cacheService) {
+                              InventoryCacheService cacheService,
+                              StockNotificationPublisher stockNotificationPublisher) {
         this.medicineService = medicineService;
         this.pharmacyProfileService = pharmacyProfileService;
         this.searchIndexClient = searchIndexClient;
         this.cacheService = cacheService;
+        this.stockNotificationPublisher = stockNotificationPublisher;
     }
 
     @Transactional
@@ -40,11 +44,13 @@ public class DeductStockHandler {
                 .orElseThrow(() -> new MedicineNotFoundException(
                         command.getPharmacyId(), command.getMedicineId()));
 
+        int oldQty = medicine.getStockQuantity();
         medicine.deductStock(command.getAmount());
         Medicine updated = medicineService.update(medicine);
         cacheService.evictPharmacyInventoryCache(command.getPharmacyId());
 
         pushToSearchIndex(updated);
+        stockNotificationPublisher.onStockChanged(updated, oldQty, updated.getStockQuantity());
 
         log.info("Stock deducted and indexed: medicineId={} pharmacyId={} amount={}",
                 command.getMedicineId(), command.getPharmacyId(), command.getAmount());
@@ -65,7 +71,8 @@ public class DeductStockHandler {
                     profile.getAddress(),
                     profile.getCity(),
                     profile.getLatitude(),
-                    profile.getLongitude()
+                    profile.getLongitude(),
+                    profile.isOpen()
             );
 
             log.info("Search index push successful: medicineId={} pharmacyId={}",

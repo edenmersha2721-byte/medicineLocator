@@ -55,6 +55,9 @@ public class MedicineSearchIndexEntity {
     @Column(name = "active", nullable = false)
     private boolean active;
 
+    @Column(name = "pharmacy_open", nullable = false, columnDefinition = "boolean not null default true")
+    private boolean pharmacyOpen = true;
+
     @Column(name = "pharmacy_id", nullable = false)
     private UUID pharmacyId;
 
@@ -135,6 +138,9 @@ public class MedicineSearchIndexEntity {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public boolean isPharmacyOpen() { return pharmacyOpen; }
+    public void setPharmacyOpen(boolean pharmacyOpen) { this.pharmacyOpen = pharmacyOpen; }
 
     public UUID getPharmacyId() { return pharmacyId; }
     public void setPharmacyId(UUID pharmacyId) { this.pharmacyId = pharmacyId; }

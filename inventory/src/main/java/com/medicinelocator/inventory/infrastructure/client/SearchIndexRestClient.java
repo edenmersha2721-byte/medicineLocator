@@ -36,11 +36,12 @@ public class SearchIndexRestClient implements SearchIndexClient {
 
     @Override
     public void indexMedicine(Medicine medicine, String pharmacyName, String address,
-                              String city, double latitude, double longitude) {
+                              String city, double latitude, double longitude,
+                              boolean pharmacyOpen) {
         String url = searchServiceUrl + indexPath;
 
         SearchIndexRequest request = buildRequest(medicine, pharmacyName, address,
-                city, latitude, longitude);
+                city, latitude, longitude, pharmacyOpen);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -70,7 +71,8 @@ public class SearchIndexRestClient implements SearchIndexClient {
 
     private SearchIndexRequest buildRequest(Medicine medicine, String pharmacyName,
                                             String address, String city,
-                                            double latitude, double longitude) {
+                                            double latitude, double longitude,
+                                            boolean pharmacyOpen) {
         SearchIndexRequest request = new SearchIndexRequest();
         request.setMedicineId(medicine.getId());
         request.setMedicineName(medicine.getMedicineName());
@@ -89,6 +91,7 @@ public class SearchIndexRestClient implements SearchIndexClient {
         request.setCity(city);
         request.setLatitude(latitude);
         request.setLongitude(longitude);
+        request.setPharmacyOpen(pharmacyOpen);
         return request;
     }
 }

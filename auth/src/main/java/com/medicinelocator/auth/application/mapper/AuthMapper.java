@@ -2,7 +2,10 @@ package com.medicinelocator.auth.application.mapper;
 
 import com.medicinelocator.auth.application.command.*;
 import com.medicinelocator.auth.application.dto.request.*;
+import com.medicinelocator.auth.domain.enums.Role;
 import org.springframework.stereotype.Component;
+
+import java.util.UUID;
 
 @Component
 public class AuthMapper {
@@ -44,5 +47,24 @@ public class AuthMapper {
 
     public ResetPasswordCommand toResetPasswordCommand(ResetPasswordRequest request) {
         return new ResetPasswordCommand(request.getToken().trim(), request.getNewPassword());
+    }
+
+    public UpdateProfileCommand toUpdateProfileCommand(UUID userId, Role role, UpdateProfileRequest request) {
+        return new UpdateProfileCommand(
+                userId,
+                role,
+                request.getFirstName().trim(),
+                request.getLastName().trim(),
+                request.getPhoneNumber()
+        );
+    }
+
+    public ChangePasswordCommand toChangePasswordCommand(UUID userId, Role role, ChangePasswordRequest request) {
+        return new ChangePasswordCommand(
+                userId,
+                role,
+                request.getCurrentPassword(),
+                request.getNewPassword()
+        );
     }
 }

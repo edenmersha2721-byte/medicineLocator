@@ -64,7 +64,8 @@ public class RemoveMedicineHandler {
                     profile.getAddress(),
                     profile.getCity(),
                     profile.getLatitude(),
-                    profile.getLongitude()
+                    profile.getLongitude(),
+                    profile.isOpen()
             );
 
             log.info("Search index push successful: medicineId={} pharmacyId={}",

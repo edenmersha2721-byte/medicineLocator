@@ -42,6 +42,7 @@ public class IndexMedicineRequest {
 
     private double latitude;
     private double longitude;
+    private boolean pharmacyOpen = true;
 
     public UUID getMedicineId() { return medicineId; }
     public void setMedicineId(UUID medicineId) { this.medicineId = medicineId; }
@@ -95,4 +96,7 @@ public class IndexMedicineRequest {
 
     public double getLongitude() { return longitude; }
     public void setLongitude(double longitude) { this.longitude = longitude; }
+
+    public boolean isPharmacyOpen() { return pharmacyOpen; }
+    public void setPharmacyOpen(boolean pharmacyOpen) { this.pharmacyOpen = pharmacyOpen; }
 }

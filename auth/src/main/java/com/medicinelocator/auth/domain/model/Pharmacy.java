@@ -22,6 +22,7 @@ public class Pharmacy {
     private AccountStatus accountStatus;
     private PharmacyStatus pharmacyStatus;
     private boolean emailVerified;
+    private boolean isOpen = false;
     private int failedLoginAttempts;
     private LocalDateTime lockedUntil;
     private LocalDateTime createdAt;
@@ -94,12 +95,18 @@ public class Pharmacy {
         return PharmacyStatus.APPROVED.equals(pharmacyStatus);
     }
 
-    /**
-     * Approve the pharmacy. Idempotent: calling this on an already-approved
-     * pharmacy is a no-op except for refreshing updatedAt.
-     * APPROVED → AccountStatus.ACTIVE
-     */
-    public void approve() {
+     public void openShop() {
+        this.isOpen = true;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    public void closeShop() {
+        this.isOpen = false;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+       public void approve() {
         this.pharmacyStatus = PharmacyStatus.APPROVED;
         this.accountStatus = AccountStatus.ACTIVE;
         this.lockedUntil = null;
@@ -107,11 +114,7 @@ public class Pharmacy {
         this.updatedAt = LocalDateTime.now();
     }
 
-    /**
-     * Reject the pharmacy. Idempotent: calling this on an already-rejected
-     * pharmacy is a no-op except for refreshing updatedAt.
-     * REJECTED → AccountStatus.LOCKED
-     */
+
     public void reject() {
         this.pharmacyStatus = PharmacyStatus.REJECTED;
         this.accountStatus = AccountStatus.LOCKED;
@@ -156,6 +159,9 @@ public class Pharmacy {
 
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+
+    public boolean isOpen() { return isOpen; }
+    public void setOpen(boolean open) { this.isOpen = open; }
 
     public int getFailedLoginAttempts() { return failedLoginAttempts; }
     public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }

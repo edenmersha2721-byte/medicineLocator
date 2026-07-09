@@ -23,13 +23,15 @@ public class IndexMedicineCommand {
     private final String city;
     private final double latitude;
     private final double longitude;
+    private final boolean pharmacyOpen;
 
     public IndexMedicineCommand(UUID medicineId, String medicineName, String genericName,
                                 String brandName, String category, String description,
                                 boolean requiresPrescription, BigDecimal price,
                                 int stockQuantity, boolean available, boolean active,
                                 UUID pharmacyId, String pharmacyName, String address,
-                                String city, double latitude, double longitude) {
+                                String city, double latitude, double longitude,
+                                boolean pharmacyOpen) {
         this.medicineId = medicineId;
         this.medicineName = medicineName;
         this.genericName = genericName;
@@ -47,6 +49,7 @@ public class IndexMedicineCommand {
         this.city = city;
         this.latitude = latitude;
         this.longitude = longitude;
+        this.pharmacyOpen = pharmacyOpen;
     }
 
     public UUID getMedicineId() { return medicineId; }
@@ -66,4 +69,5 @@ public class IndexMedicineCommand {
     public String getCity() { return city; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
+    public boolean isPharmacyOpen() { return pharmacyOpen; }
 }

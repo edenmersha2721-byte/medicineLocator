@@ -13,6 +13,7 @@ public class PharmacyProfileResponse {
     private double longitude;
     private String licenseNumber;
     private String phoneNumber;
+    private boolean open;
 
     public PharmacyProfileResponse() {
     }
@@ -57,4 +58,7 @@ public class PharmacyProfileResponse {
 
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+
+    public boolean isOpen() { return open; }
+    public void setOpen(boolean open) { this.open = open; }
 }

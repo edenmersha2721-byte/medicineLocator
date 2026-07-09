@@ -76,6 +76,13 @@ app:
   email-verification-expiry-hours: 24
   password-reset-expiry-hours: 1
 
+search-service:
+  url: ${SEARCH_SERVICE_URL:http://localhost:8083}
+  pharmacy-status-path: /index/pharmacy
+
+notification-service:
+  url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+
 management:
   endpoints:
     web:

@@ -4,6 +4,7 @@ import com.medicinelocator.prescription.application.command.UploadPrescriptionCo
 import com.medicinelocator.prescription.application.dto.response.ExtractedMedicinesResponse;
 import com.medicinelocator.prescription.application.service.ImageStoragePort;
 import com.medicinelocator.prescription.application.service.MedicineExtractorService;
+import com.medicinelocator.prescription.application.service.NotificationClient;
 import com.medicinelocator.prescription.application.service.OcrService;
 import com.medicinelocator.prescription.application.service.PrescriptionService;
 import com.medicinelocator.prescription.application.service.SearchServiceClient;
@@ -35,19 +36,22 @@ public class UploadPrescriptionHandler {
     private final ImageStoragePort imageStoragePort;
     private final SearchServiceClient searchServiceClient;
     private final PrescriptionVerificationService prescriptionVerificationService;
+    private final NotificationClient notificationClient;
 
     public UploadPrescriptionHandler(PrescriptionService prescriptionService,
                                      OcrService ocrService,
                                      MedicineExtractorService medicineExtractorService,
                                      ImageStoragePort imageStoragePort,
                                      SearchServiceClient searchServiceClient,
-                                     PrescriptionVerificationService prescriptionVerificationService) {
+                                     PrescriptionVerificationService prescriptionVerificationService,
+                                     NotificationClient notificationClient) {
         this.prescriptionService = prescriptionService;
         this.ocrService = ocrService;
         this.medicineExtractorService = medicineExtractorService;
         this.imageStoragePort = imageStoragePort;
         this.searchServiceClient = searchServiceClient;
         this.prescriptionVerificationService = prescriptionVerificationService;
+        this.notificationClient = notificationClient;
     }
 
     @Transactional
@@ -92,6 +96,16 @@ public class UploadPrescriptionHandler {
                     prescriptionId, verification.getStatus(), verification.getMessage());
             prescription.markFailed();
             prescriptionService.update(prescription);
+
+            notificationClient.notify(
+                    command.getCustomerId(),
+                    "CUSTOMER",
+                    "PRESCRIPTION_NEEDS_REVIEW",
+                    "Prescription needs review",
+                    "We couldn't verify your prescription: " + verification.getMessage()
+                            + " Please re-upload a clear image.",
+                    "/prescriptions");
+
             MDC.remove("prescriptionId");
             MDC.remove("customerId");
 
@@ -120,6 +134,7 @@ public class UploadPrescriptionHandler {
                     prescriptionId, e.getMessage(), e);
             prescription.markFailed();
             prescriptionService.update(prescription);
+            notifyNeedsReview(command.getCustomerId());
             MDC.remove("prescriptionId");
             MDC.remove("customerId");
             throw e;
@@ -128,6 +143,7 @@ public class UploadPrescriptionHandler {
                     prescriptionId, e.getMessage(), e);
             prescription.markFailed();
             prescriptionService.update(prescription);
+            notifyNeedsReview(command.getCustomerId());
             MDC.remove("prescriptionId");
             MDC.remove("customerId");
             throw new OcrProcessingException(
@@ -151,6 +167,19 @@ public class UploadPrescriptionHandler {
 
         prescription.completeProcessing(rawExtractionOutput, medicines);
         prescriptionService.update(prescription);
+
+        if (normalizedNames.isEmpty()) {
+            notifyNeedsReview(command.getCustomerId());
+        } else {
+            notificationClient.notify(
+                    command.getCustomerId(),
+                    "CUSTOMER",
+                    "PRESCRIPTION_PROCESSED",
+                    "Prescription processed",
+                    "Your prescription was processed and " + normalizedNames.size()
+                            + " medicine(s) were found. View matching pharmacies.",
+                    "/prescriptions");
+        }
 
         // STEP 5 — Forward to Search Service (fuzzy matching happens server-side
         // in Search Service's pg_trgm similarity search, so we send the raw
@@ -194,5 +223,15 @@ public class UploadPrescriptionHandler {
         if (command.getFile() == null || command.getFile().isEmpty()) {
             throw new InvalidPrescriptionException("Prescription file is required and must not be empty");
         }
+    }
+
+    private void notifyNeedsReview(UUID customerId) {
+        notificationClient.notify(
+                customerId,
+                "CUSTOMER",
+                "PRESCRIPTION_NEEDS_REVIEW",
+                "Prescription needs review",
+                "We couldn't read your prescription image. Please upload a clearer photo.",
+                "/prescriptions");
     }
 }

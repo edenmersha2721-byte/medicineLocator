@@ -5,6 +5,9 @@ import com.medicinelocator.search.application.service.UpsertSearchIndexService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 
 @Component
@@ -35,6 +38,7 @@ public class UpsertSearchIndexRepositoryImpl implements UpsertSearchIndexService
                 command.getStockQuantity(),
                 command.isAvailable(),
                 command.isActive(),
+                command.isPharmacyOpen(),
                 command.getPharmacyId(),
                 command.getPharmacyName(),
                 command.getAddress(),
@@ -44,5 +48,14 @@ public class UpsertSearchIndexRepositoryImpl implements UpsertSearchIndexService
         );
 
         log.debug("Search index upsert complete: medicineId={}", command.getMedicineId());
+    }
+
+    @Override
+    @Transactional
+    public int setPharmacyOpen(UUID pharmacyId, boolean open) {
+        int updated = jpaRepository.updatePharmacyOpenStatus(pharmacyId, open);
+        log.info("Search index open-status updated: pharmacyId={} open={} rowsUpdated={}",
+                pharmacyId, open, updated);
+        return updated;
     }
 }

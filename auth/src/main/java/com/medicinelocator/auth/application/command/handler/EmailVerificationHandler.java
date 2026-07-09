@@ -2,6 +2,7 @@ package com.medicinelocator.auth.application.command.handler;
 
 import com.medicinelocator.auth.application.command.VerifyEmailCommand;
 import com.medicinelocator.auth.application.service.CustomerService;
+import com.medicinelocator.auth.application.service.NotificationNotifier;
 import com.medicinelocator.auth.application.service.PharmacyService;
 import com.medicinelocator.auth.domain.enums.AccountStatus;
 import com.medicinelocator.auth.domain.exception.InvalidTokenException;
@@ -23,13 +24,16 @@ public class EmailVerificationHandler {
     private final CustomerService customerService;
     private final PharmacyService pharmacyService;
     private final StringRedisTemplate redisTemplate;
+    private final NotificationNotifier notificationNotifier;
 
     public EmailVerificationHandler(CustomerService customerService,
                                     PharmacyService pharmacyService,
-                                    StringRedisTemplate redisTemplate) {
+                                    StringRedisTemplate redisTemplate,
+                                    NotificationNotifier notificationNotifier) {
         this.customerService = customerService;
         this.pharmacyService = pharmacyService;
         this.redisTemplate = redisTemplate;
+        this.notificationNotifier = notificationNotifier;
     }
 
     @Transactional
@@ -53,6 +57,14 @@ public class EmailVerificationHandler {
                 customer.setAccountStatus(AccountStatus.ACTIVE);
                 customerService.update(customer);
                 log.info("Email verified for customer: id={}", userId);
+
+                notificationNotifier.notify(
+                        userId,
+                        "CUSTOMER",
+                        "ACCOUNT_WELCOME",
+                        "Welcome to MediLocator",
+                        "Your account is verified. Start searching for medicines available near you.",
+                        "/");
             }
             case "PHARMACY" -> {
                 Pharmacy pharmacy = pharmacyService.findById(userId)

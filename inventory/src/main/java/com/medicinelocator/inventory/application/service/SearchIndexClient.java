@@ -7,5 +7,6 @@ public interface SearchIndexClient {
 
 
     void indexMedicine(Medicine medicine, String pharmacyName, String address,
-                       String city, double latitude, double longitude);
+                       String city, double latitude, double longitude,
+                       boolean pharmacyOpen);
 }

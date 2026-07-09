@@ -32,6 +32,9 @@ public class AuthController {
     private final PasswordResetHandler passwordResetHandler;
     private final EmailVerificationHandler emailVerificationHandler;
     private final GetCurrentUserHandler getCurrentUserHandler;
+    private final UpdateProfileHandler updateProfileHandler;
+    private final ChangePasswordHandler changePasswordHandler;
+    private final SetPharmacyOpenStatusHandler setPharmacyOpenStatusHandler;
     private final AuthMapper authMapper;
     private final AdminService adminService;
     private final BCryptPasswordHasher bCryptPasswordHasher;
@@ -45,6 +48,9 @@ public class AuthController {
                           PasswordResetHandler passwordResetHandler,
                           EmailVerificationHandler emailVerificationHandler,
                           GetCurrentUserHandler getCurrentUserHandler,
+                          UpdateProfileHandler updateProfileHandler,
+                          ChangePasswordHandler changePasswordHandler,
+                          SetPharmacyOpenStatusHandler setPharmacyOpenStatusHandler,
                           AuthMapper authMapper,
                           AdminService adminService,
                           BCryptPasswordHasher bCryptPasswordHasher,
@@ -57,6 +63,9 @@ public class AuthController {
         this.passwordResetHandler = passwordResetHandler;
         this.emailVerificationHandler = emailVerificationHandler;
         this.getCurrentUserHandler = getCurrentUserHandler;
+        this.updateProfileHandler = updateProfileHandler;
+        this.changePasswordHandler = changePasswordHandler;
+        this.setPharmacyOpenStatusHandler = setPharmacyOpenStatusHandler;
         this.authMapper = authMapper;
         this.adminService=adminService;
         this.bCryptPasswordHasher=bCryptPasswordHasher;
@@ -139,6 +148,57 @@ public class AuthController {
         );
         UserProfileResponse response = getCurrentUserHandler.handle(query);
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserProfileResponse> updateProfile(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestHeader("X-User-Role") String role,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        UpdateProfileCommand command = authMapper.toUpdateProfileCommand(
+                UUID.fromString(userId),
+                Role.valueOf(role),
+                request
+        );
+        UserProfileResponse response = updateProfileHandler.handle(command);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<MessageResponse> changePassword(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestHeader("X-User-Role") String role,
+            @Valid @RequestBody ChangePasswordRequest request) {
+        ChangePasswordCommand command = authMapper.toChangePasswordCommand(
+                UUID.fromString(userId),
+                Role.valueOf(role),
+                request
+        );
+        changePasswordHandler.handle(command);
+        return ResponseEntity.ok(new MessageResponse("Password changed successfully."));
+    }
+
+    /**
+     * Pharmacy toggles whether it is currently open for business.
+     * Only PHARMACY accounts may call this. When open=false the pharmacy
+     * is hidden from customer search; open=true makes it visible again
+     * (provided it is approved, active, and has stock).
+     */
+    @PatchMapping("/pharmacy/open-status")
+    public ResponseEntity<PharmacyOpenStatusResponse> setOpenStatus(
+            @RequestHeader("X-User-Id") String userId,
+            @RequestHeader("X-User-Role") String role,
+            @Valid @RequestBody SetOpenStatusRequest request) {
+        if (Role.valueOf(role) != Role.PHARMACY) {
+            throw new IllegalArgumentException("Only pharmacy accounts can change open status");
+        }
+        UUID pharmacyId = UUID.fromString(userId);
+        boolean open = setPharmacyOpenStatusHandler.handle(
+                new SetPharmacyOpenStatusCommand(pharmacyId, request.getOpen()));
+        String message = open
+                ? "You are now OPEN. Customers can find you in search."
+                : "You are now CLOSED. You are hidden from customer search.";
+        return ResponseEntity.ok(new PharmacyOpenStatusResponse(pharmacyId, open, message));
     }
 
 }

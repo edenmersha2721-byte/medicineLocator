@@ -1,11 +1,14 @@
 package com.medicinelocator.auth.application.command.handler;
 
 import com.medicinelocator.auth.application.command.RegisterPharmacyCommand;
+import com.medicinelocator.auth.application.service.AdminService;
 import com.medicinelocator.auth.application.service.EmailService;
+import com.medicinelocator.auth.application.service.NotificationNotifier;
 import com.medicinelocator.auth.application.service.PasswordHasher;
 import com.medicinelocator.auth.application.service.PharmacyService;
 import com.medicinelocator.auth.domain.enums.AccountStatus;
 import com.medicinelocator.auth.domain.enums.PharmacyStatus;
+import com.medicinelocator.auth.domain.model.Admin;
 import com.medicinelocator.auth.domain.model.Pharmacy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,15 +29,21 @@ public class RegisterPharmacyHandler {
     private final PasswordHasher passwordHasher;
     private final EmailService emailService;
     private final StringRedisTemplate redisTemplate;
+    private final AdminService adminService;
+    private final NotificationNotifier notificationNotifier;
 
     public RegisterPharmacyHandler(PharmacyService pharmacyService,
                                    PasswordHasher passwordHasher,
                                    EmailService emailService,
-                                   StringRedisTemplate redisTemplate) {
+                                   StringRedisTemplate redisTemplate,
+                                   AdminService adminService,
+                                   NotificationNotifier notificationNotifier) {
         this.pharmacyService = pharmacyService;
         this.passwordHasher = passwordHasher;
         this.emailService = emailService;
         this.redisTemplate = redisTemplate;
+        this.adminService = adminService;
+        this.notificationNotifier = notificationNotifier;
     }
 
     @Transactional
@@ -78,5 +87,26 @@ public class RegisterPharmacyHandler {
         emailService.sendEmailVerification(savedPharmacy.getEmail(), verificationToken);
 
         log.info("Pharmacy registered successfully: email={}", pharmacy.getEmail());
+
+        // In-app notifications (best-effort — never breaks registration).
+        notificationNotifier.notify(
+                savedPharmacy.getId(),
+                "PHARMACY",
+                "REGISTRATION_RECEIVED",
+                "Registration received",
+                "Your pharmacy '" + savedPharmacy.getPharmacyName()
+                        + "' has been registered and is pending admin approval.",
+                "/pharmacy/dashboard");
+
+        for (Admin admin : adminService.findAll()) {
+            notificationNotifier.notify(
+                    admin.getId(),
+                    "ADMIN",
+                    "NEW_PHARMACY_PENDING",
+                    "New pharmacy pending approval",
+                    "Pharmacy '" + savedPharmacy.getPharmacyName()
+                            + "' has registered and is awaiting approval.",
+                    "/admin/pharmacies");
+        }
     }
 }

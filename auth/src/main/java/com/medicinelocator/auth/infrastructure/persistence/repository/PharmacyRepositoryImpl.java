@@ -80,6 +80,7 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         entity.setAccountStatus(pharmacy.getAccountStatus());
         entity.setPharmacyStatus(pharmacy.getPharmacyStatus());
         entity.setEmailVerified(pharmacy.isEmailVerified());
+        entity.setOpen(pharmacy.isOpen());
         entity.setFailedLoginAttempts(pharmacy.getFailedLoginAttempts());
         entity.setLockedUntil(pharmacy.getLockedUntil());
         return entity;
@@ -98,12 +99,13 @@ public class PharmacyRepositoryImpl implements PharmacyService {
         entity.setAccountStatus(pharmacy.getAccountStatus());
         entity.setPharmacyStatus(pharmacy.getPharmacyStatus());
         entity.setEmailVerified(pharmacy.isEmailVerified());
+        entity.setOpen(pharmacy.isOpen());
         entity.setFailedLoginAttempts(pharmacy.getFailedLoginAttempts());
         entity.setLockedUntil(pharmacy.getLockedUntil());
     }
 
     private Pharmacy toDomain(PharmacyEntity entity) {
-        return new Pharmacy(
+        Pharmacy pharmacy = new Pharmacy(
                 entity.getId(),
                 entity.getEmail(),
                 entity.getPasswordHash(),
@@ -122,5 +124,7 @@ public class PharmacyRepositoryImpl implements PharmacyService {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+        pharmacy.setOpen(entity.isOpen());
+        return pharmacy;
     }
 }

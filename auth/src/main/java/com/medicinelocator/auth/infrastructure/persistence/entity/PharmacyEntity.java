@@ -57,6 +57,9 @@ public class PharmacyEntity {
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified;
 
+    @Column(name = "is_open", nullable = false, columnDefinition = "boolean not null default false")
+    private boolean isOpen = false;
+
     @Column(name = "failed_login_attempts", nullable = false)
     private int failedLoginAttempts;
 
@@ -118,6 +121,9 @@ public class PharmacyEntity {
 
     public boolean isEmailVerified() { return emailVerified; }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+
+    public boolean isOpen() { return isOpen; }
+    public void setOpen(boolean open) { this.isOpen = open; }
 
     public int getFailedLoginAttempts() { return failedLoginAttempts; }
     public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }

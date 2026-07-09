@@ -31,7 +31,8 @@ public class GetPharmacyProfileHandler {
                 pharmacy.getLatitude(),
                 pharmacy.getLongitude(),
                 pharmacy.getLicenseNumber(),
-                pharmacy.getPhoneNumber()
+                pharmacy.getPhoneNumber(),
+                pharmacy.isOpen()
         );
     }
 }

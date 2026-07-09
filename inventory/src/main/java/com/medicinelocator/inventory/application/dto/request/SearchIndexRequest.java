@@ -22,6 +22,7 @@ public class SearchIndexRequest {
     private String city;
     private double latitude;
     private double longitude;
+    private boolean pharmacyOpen;
 
     public SearchIndexRequest() {
     }
@@ -78,4 +79,7 @@ public class SearchIndexRequest {
 
     public double getLongitude() { return longitude; }
     public void setLongitude(double longitude) { this.longitude = longitude; }
+
+    public boolean isPharmacyOpen() { return pharmacyOpen; }
+    public void setPharmacyOpen(boolean pharmacyOpen) { this.pharmacyOpen = pharmacyOpen; }
 }

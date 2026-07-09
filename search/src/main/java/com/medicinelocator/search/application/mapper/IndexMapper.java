@@ -25,7 +25,8 @@ public class IndexMapper {
                 request.getAddress(),
                 request.getCity(),
                 request.getLatitude(),
-                request.getLongitude()
+                request.getLongitude(),
+                request.isPharmacyOpen()
         );
     }
 }

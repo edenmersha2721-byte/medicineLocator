@@ -23,13 +23,28 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
     @Query("DELETE FROM MedicineSearchIndexEntity m WHERE m.medicineId = :medicineId")
     void deleteByMedicineId(@Param("medicineId") UUID medicineId);
 
+    /**
+     * Flip the open/close flag on every index row belonging to a pharmacy.
+     * Called when the pharmacy toggles its open status in the Auth Service.
+     * Returns the number of rows updated.
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE medicine_search_index
+            SET pharmacy_open = :open, updated_at = NOW()
+            WHERE pharmacy_id = :pharmacyId
+            """,
+            nativeQuery = true)
+    int updatePharmacyOpenStatus(@Param("pharmacyId") UUID pharmacyId,
+                                 @Param("open") boolean open);
+
 
     @Modifying
     @Query(value = """
             INSERT INTO medicine_search_index (
                 id, medicine_id, medicine_name, generic_name, brand_name,
                 category, description, requires_prescription, price,
-                stock_quantity, available, active,
+                stock_quantity, available, active, pharmacy_open,
                 pharmacy_id, pharmacy_name, address, city,
                 latitude, longitude, location,
                 last_synced_at, created_at, updated_at
@@ -37,7 +52,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                 gen_random_uuid(),
                 :medicineId, :medicineName, :genericName, :brandName,
                 :category, :description, :requiresPrescription, :price,
-                :stockQuantity, :available, :active,
+                :stockQuantity, :available, :active, :pharmacyOpen,
                 :pharmacyId, :pharmacyName, :address, :city,
                 :latitude, :longitude,
                 ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326)::geography,
@@ -54,6 +69,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                 stock_quantity        = EXCLUDED.stock_quantity,
                 available             = EXCLUDED.available,
                 active                = EXCLUDED.active,
+                pharmacy_open         = EXCLUDED.pharmacy_open,
                 pharmacy_id           = EXCLUDED.pharmacy_id,
                 pharmacy_name         = EXCLUDED.pharmacy_name,
                 address               = EXCLUDED.address,
@@ -77,6 +93,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             @Param("stockQuantity")        int stockQuantity,
             @Param("available")            boolean available,
             @Param("active")               boolean active,
+            @Param("pharmacyOpen")         boolean pharmacyOpen,
             @Param("pharmacyId")           UUID pharmacyId,
             @Param("pharmacyName")         String pharmacyName,
             @Param("address")              String address,
@@ -102,6 +119,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
             WHERE m.active = true
               AND m.available = true
               AND m.stock_quantity > 0
+              AND m.pharmacy_open = true
               AND (
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
@@ -129,7 +147,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
 
     @Query(value = """
             SELECT COUNT(*) FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
+            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0 AND m.pharmacy_open = true
               AND (
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
@@ -162,7 +180,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                     ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)
                 ) AS distance_meters
             FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
+            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0 AND m.pharmacy_open = true
               AND (
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
@@ -200,7 +218,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
 
     @Query(value = """
             SELECT COUNT(*) FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
+            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0 AND m.pharmacy_open = true
               AND (
                   m.medicine_name % :searchTerm
                   OR m.generic_name % :searchTerm
@@ -241,7 +259,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                 ) AS distance_meters,
                 COUNT(*) FILTER (WHERE m.available = true AND m.active = true) AS available_count
             FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true
+            WHERE m.active = true AND m.available = true AND m.pharmacy_open = true
               AND ST_DWithin(
                   m.location,
                   ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography,
@@ -263,7 +281,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
 
     @Query(value = """
             SELECT COUNT(DISTINCT m.pharmacy_id) FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true
+            WHERE m.active = true AND m.available = true AND m.pharmacy_open = true
               AND ST_DWithin(
                   m.location,
                   ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography,
@@ -292,7 +310,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
                     ELSE 0.0
                 END AS distance_meters
             FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
+            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0 AND m.pharmacy_open = true
               AND EXISTS (
                   SELECT 1 FROM unnest(CAST(:medicineNames AS TEXT[])) AS search_name
                   WHERE (
@@ -330,7 +348,7 @@ public interface SearchJpaRepository extends JpaRepository<MedicineSearchIndexEn
 
     @Query(value = """
             SELECT COUNT(*) FROM medicine_search_index m
-            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0
+            WHERE m.active = true AND m.available = true AND m.stock_quantity > 0 AND m.pharmacy_open = true
               AND EXISTS (
                   SELECT 1 FROM unnest(CAST(:medicineNames AS TEXT[])) AS search_name
                   WHERE (

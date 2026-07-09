@@ -37,7 +37,10 @@ public class GetCurrentUserHandler {
                     customer.getEmail(),
                     Role.CUSTOMER.name(),
                     customer.getFirstName() + " " + customer.getLastName(),
-                    customer.isEmailVerified()
+                    customer.isEmailVerified(),
+                    customer.getFirstName(),
+                    customer.getLastName(),
+                    customer.getPhoneNumber()
             );
         }
 
@@ -49,7 +52,10 @@ public class GetCurrentUserHandler {
                     pharmacy.getEmail(),
                     Role.PHARMACY.name(),
                     pharmacy.getPharmacyName(),
-                    pharmacy.isEmailVerified()
+                    pharmacy.isEmailVerified(),
+                    null,
+                    null,
+                    pharmacy.getPhoneNumber()
             );
         }
 
@@ -61,7 +67,10 @@ public class GetCurrentUserHandler {
                     admin.getEmail(),
                     Role.ADMIN.name(),
                     admin.getFirstName() + " " + admin.getLastName(),
-                    true
+                    true,
+                    admin.getFirstName(),
+                    admin.getLastName(),
+                    null
             );
         }
 

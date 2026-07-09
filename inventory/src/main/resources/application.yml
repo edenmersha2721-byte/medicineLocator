@@ -132,11 +132,17 @@ search-service:
   index-path: /index/medicine
   timeout-seconds: 5
 
+# Notification Service — local instance
+notification-service:
+  url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+
 # Shared REST client timeout
 rest-client:
   timeout-seconds: 10
 
 inventory:
+  # Stock at or below this level triggers a LOW_STOCK notification.
+  low-stock-threshold: ${INVENTORY_LOW_STOCK_THRESHOLD:10}
   cache:
     pharmacy-medicines-ttl-seconds: 120
     search-ttl-seconds: 60
