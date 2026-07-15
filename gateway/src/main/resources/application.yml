@@ -401,6 +401,10 @@ jwt:
 rate-limit:
   default-replenish-rate: 20
   default-burst-capacity: 40
+  # Per-IP cap enforced by RateLimitFilter (requests per minute). Raise for
+  # local dev (a single-page app + polling easily exceeds a low limit since all
+  # requests share the localhost IP). Lower it in production.
+  requests-per-minute: ${RATE_LIMIT_RPM:600}
 
 management:
   endpoints:

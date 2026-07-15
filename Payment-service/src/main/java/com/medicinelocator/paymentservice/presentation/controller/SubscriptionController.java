@@ -6,14 +6,21 @@ import com.medicinelocator.paymentservice.application.command.handler.ConfirmPay
 import com.medicinelocator.paymentservice.application.command.handler.SubscribeHandler;
 import com.medicinelocator.paymentservice.application.dto.request.SubscribeRequest;
 import com.medicinelocator.paymentservice.application.dto.response.CheckoutResponse;
+import com.medicinelocator.paymentservice.application.dto.response.CouponPreviewResponse;
 import com.medicinelocator.paymentservice.application.dto.response.PaymentListResponse;
+import com.medicinelocator.paymentservice.application.dto.response.PlanResponse;
 import com.medicinelocator.paymentservice.application.dto.response.SubscriptionResponse;
+import com.medicinelocator.paymentservice.application.query.handler.CouponPreviewHandler;
 import com.medicinelocator.paymentservice.application.query.handler.PaymentQueryHandler;
+import com.medicinelocator.paymentservice.application.query.handler.PlanQueryHandler;
 import com.medicinelocator.paymentservice.application.query.handler.SubscriptionQueryHandler;
+import com.medicinelocator.paymentservice.domain.enums.BillingCycle;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,15 +42,35 @@ public class SubscriptionController {
     private final ConfirmPaymentHandler confirmPaymentHandler;
     private final SubscriptionQueryHandler subscriptionQueryHandler;
     private final PaymentQueryHandler paymentQueryHandler;
+    private final PlanQueryHandler planQueryHandler;
+    private final CouponPreviewHandler couponPreviewHandler;
 
     public SubscriptionController(SubscribeHandler subscribeHandler,
                                   ConfirmPaymentHandler confirmPaymentHandler,
                                   SubscriptionQueryHandler subscriptionQueryHandler,
-                                  PaymentQueryHandler paymentQueryHandler) {
+                                  PaymentQueryHandler paymentQueryHandler,
+                                  PlanQueryHandler planQueryHandler,
+                                  CouponPreviewHandler couponPreviewHandler) {
         this.subscribeHandler = subscribeHandler;
         this.confirmPaymentHandler = confirmPaymentHandler;
         this.subscriptionQueryHandler = subscriptionQueryHandler;
         this.paymentQueryHandler = paymentQueryHandler;
+        this.planQueryHandler = planQueryHandler;
+        this.couponPreviewHandler = couponPreviewHandler;
+    }
+
+    /** The available plans and their authoritative prices. */
+    @GetMapping("/plans")
+    public ResponseEntity<List<PlanResponse>> plans() {
+        return ResponseEntity.ok(planQueryHandler.list());
+    }
+
+    /** Preview a coupon's effect on a plan's price before checkout. */
+    @GetMapping("/coupon-preview")
+    public ResponseEntity<CouponPreviewResponse> couponPreview(
+            @RequestParam BillingCycle plan,
+            @RequestParam(required = false) String code) {
+        return ResponseEntity.ok(couponPreviewHandler.preview(plan, code));
     }
 
     /** Start a paid subscription; returns a Chapa checkout URL to redirect to. */

@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -58,6 +59,15 @@ public class GlobalExceptionHandler {
         log.error("Payment gateway error at {}: {}", request.getRequestURI(), ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ErrorDetails(
                 HttpStatus.BAD_GATEWAY.value(), "Payment Gateway Error", ex.getMessage(),
+                request.getRequestURI(), LocalDateTime.now(), null));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorDetails> handleNoResource(
+            NoResourceFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDetails(
+                HttpStatus.NOT_FOUND.value(), "Not Found",
+                "No endpoint " + request.getMethod() + " " + request.getRequestURI(),
                 request.getRequestURI(), LocalDateTime.now(), null));
     }
 
