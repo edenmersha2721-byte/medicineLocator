@@ -13,6 +13,7 @@ import com.medicinelocator.inventory.domain.exception.SubscriptionRequiredExcept
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.security.CurrentUser;
 import com.medicinelocator.inventory.infrastructure.security.CurrentUserProvider;
+import com.medicinelocator.inventory.infrastructure.security.PermissionConstants;
 import com.medicinelocator.inventory.infrastructure.security.SecurityUtils;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -85,7 +86,7 @@ public class InventoryController {
             @Valid @RequestBody AddMedicineRequest request) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.MANAGE_MEDICINES);
         requireActiveSubscription(pharmacyId);
 
         AddMedicineCommand command = medicineMapper.toAddMedicineCommand(pharmacyId, request);
@@ -101,7 +102,7 @@ public class InventoryController {
             @Valid @RequestBody UpdateStockRequest request) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.MANAGE_MEDICINES);
         requireActiveSubscription(pharmacyId);
 
         UpdateStockCommand command = medicineMapper.toUpdateStockCommand(pharmacyId, medicineId, request);
@@ -116,7 +117,7 @@ public class InventoryController {
             @PathVariable UUID medicineId) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.MANAGE_MEDICINES);
         requireActiveSubscription(pharmacyId);
 
         removeMedicineHandler.handle(new RemoveMedicineCommand(pharmacyId, medicineId));
@@ -131,7 +132,7 @@ public class InventoryController {
             @RequestParam @Positive(message = "Amount must be positive") int amount) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.SELL_MEDICINE);
         requireActiveSubscription(pharmacyId);
 
         DeductStockCommand command = new DeductStockCommand(pharmacyId, medicineId, amount);
@@ -148,7 +149,7 @@ public class InventoryController {
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.VIEW_INVENTORY);
 
         GetPharmacyInventoryQuery query = new GetPharmacyInventoryQuery(
                 pharmacyId, availableOnly, page, size);
@@ -162,7 +163,7 @@ public class InventoryController {
             @PathVariable UUID medicineId) {
 
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
-        securityUtils.requirePharmacyOwnership(currentUser, pharmacyId);
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.VIEW_INVENTORY);
 
         GetMedicineByIdQuery query = new GetMedicineByIdQuery(pharmacyId, medicineId);
         return ResponseEntity.ok(getMedicineByIdHandler.handle(query));
