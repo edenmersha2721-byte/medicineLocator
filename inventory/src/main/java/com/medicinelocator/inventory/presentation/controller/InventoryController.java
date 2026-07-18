@@ -3,6 +3,7 @@ package com.medicinelocator.inventory.presentation.controller;
 import com.medicinelocator.inventory.application.command.*;
 import com.medicinelocator.inventory.application.command.handler.*;
 import com.medicinelocator.inventory.application.dto.request.AddMedicineRequest;
+import com.medicinelocator.inventory.application.dto.request.DeductBatchRequest;
 import com.medicinelocator.inventory.application.dto.request.UpdateStockRequest;
 import com.medicinelocator.inventory.application.dto.response.*;
 import com.medicinelocator.inventory.application.mapper.MedicineMapper;
@@ -24,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 @RestController
 @RequestMapping("/api/inventory")
@@ -33,6 +35,7 @@ public class InventoryController {
     private final AddMedicineHandler addMedicineHandler;
     private final UpdateStockHandler updateStockHandler;
     private final DeductStockHandler deductStockHandler;
+    private final BatchDeductHandler batchDeductHandler;
     private final RemoveMedicineHandler removeMedicineHandler;
     private final GetPharmacyInventoryHandler getPharmacyInventoryHandler;
     private final GetMedicineByIdHandler getMedicineByIdHandler;
@@ -45,6 +48,7 @@ public class InventoryController {
     public InventoryController(AddMedicineHandler addMedicineHandler,
                                UpdateStockHandler updateStockHandler,
                                DeductStockHandler deductStockHandler,
+                               BatchDeductHandler batchDeductHandler,
                                RemoveMedicineHandler removeMedicineHandler,
                                GetPharmacyInventoryHandler getPharmacyInventoryHandler,
                                GetMedicineByIdHandler getMedicineByIdHandler,
@@ -56,6 +60,7 @@ public class InventoryController {
         this.addMedicineHandler = addMedicineHandler;
         this.updateStockHandler = updateStockHandler;
         this.deductStockHandler = deductStockHandler;
+        this.batchDeductHandler = batchDeductHandler;
         this.removeMedicineHandler = removeMedicineHandler;
         this.getPharmacyInventoryHandler = getPharmacyInventoryHandler;
         this.getMedicineByIdHandler = getMedicineByIdHandler;
@@ -138,6 +143,26 @@ public class InventoryController {
         DeductStockCommand command = new DeductStockCommand(pharmacyId, medicineId, amount);
         Medicine medicine = deductStockHandler.handle(command);
         return ResponseEntity.ok(medicineMapper.toMedicineResponse(medicine));
+    }
+
+
+    /**
+     * Atomic multi-line deduction for POS checkout (called by the sales-service).
+     * Deducts the whole cart in one transaction; any failing line rolls back all.
+     */
+    @PostMapping("/pharmacies/{pharmacyId}/medicines/deduct-batch")
+    public ResponseEntity<List<MedicineResponse>> deductBatch(
+            @PathVariable UUID pharmacyId,
+            @Valid @RequestBody DeductBatchRequest request) {
+
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.SELL_MEDICINE);
+        requireActiveSubscription(pharmacyId);
+
+        List<MedicineResponse> deducted = batchDeductHandler.handle(pharmacyId, request).stream()
+                .map(medicineMapper::toMedicineResponse)
+                .toList();
+        return ResponseEntity.ok(deducted);
     }
 
 
