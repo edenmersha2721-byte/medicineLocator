@@ -80,7 +80,8 @@ public class InventoryRestClient implements InventoryClient {
                 result.add(new DeductedItem(
                         UUID.fromString(String.valueOf(m.get("id"))),
                         m.get("medicineName") != null ? String.valueOf(m.get("medicineName")) : null,
-                        m.get("price") != null ? new BigDecimal(String.valueOf(m.get("price"))) : BigDecimal.ZERO));
+                        m.get("price") != null ? new BigDecimal(String.valueOf(m.get("price"))) : BigDecimal.ZERO,
+                        m.get("purchasePrice") != null ? new BigDecimal(String.valueOf(m.get("purchasePrice"))) : null));
             }
             return result;
         } catch (HttpClientErrorException e) {

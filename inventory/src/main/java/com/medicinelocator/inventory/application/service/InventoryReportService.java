@@ -1,8 +1,10 @@
 package com.medicinelocator.inventory.application.service;
 
+import com.medicinelocator.inventory.application.dto.response.InventoryStatsResponse;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.domain.model.MedicineBatch;
 import com.medicinelocator.inventory.domain.model.StockMovement;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +23,16 @@ public class InventoryReportService {
     private final MedicineService medicineService;
     private final MedicineBatchRepository batchRepository;
     private final StockMovementRepository stockMovementRepository;
+    private final int expiryWarningDays;
 
     public InventoryReportService(MedicineService medicineService,
                                   MedicineBatchRepository batchRepository,
-                                  StockMovementRepository stockMovementRepository) {
+                                  StockMovementRepository stockMovementRepository,
+                                  @Value("${inventory.expiry-warning-days:30}") int expiryWarningDays) {
         this.medicineService = medicineService;
         this.batchRepository = batchRepository;
         this.stockMovementRepository = stockMovementRepository;
+        this.expiryWarningDays = expiryWarningDays;
     }
 
     @Transactional(readOnly = true)
@@ -56,5 +61,17 @@ public class InventoryReportService {
     @Transactional(readOnly = true)
     public List<MedicineBatch> expired(UUID pharmacyId) {
         return batchRepository.findExpired(pharmacyId, LocalDate.now());
+    }
+
+    /** Dashboard counters for a pharmacy: catalogue size + stock/expiry alerts. */
+    @Transactional(readOnly = true)
+    public InventoryStatsResponse stats(UUID pharmacyId) {
+        LocalDate today = LocalDate.now();
+        long total = medicineService.countActiveMedicines(pharmacyId);
+        long lowStock = medicineService.findLowStock(pharmacyId).size();
+        long expiringSoon = batchRepository
+                .findExpiringBetween(pharmacyId, today, today.plusDays(expiryWarningDays)).size();
+        long expired = batchRepository.findExpired(pharmacyId, today).size();
+        return new InventoryStatsResponse(total, lowStock, expiringSoon, expired);
     }
 }

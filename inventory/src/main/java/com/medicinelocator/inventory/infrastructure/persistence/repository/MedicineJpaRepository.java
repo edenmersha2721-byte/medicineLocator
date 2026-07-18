@@ -20,6 +20,8 @@ public interface MedicineJpaRepository extends JpaRepository<MedicineEntity, UUI
 
     boolean existsByPharmacyIdAndMedicineNameIgnoreCase(UUID pharmacyId, String medicineName);
 
+    long countByPharmacyIdAndActiveTrue(UUID pharmacyId);
+
     Page<MedicineEntity> findByPharmacyIdAndActiveTrue(UUID pharmacyId, Pageable pageable);
 
     Page<MedicineEntity> findByPharmacyIdAndActiveTrueAndAvailableTrue(UUID pharmacyId, Pageable pageable);

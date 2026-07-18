@@ -3,6 +3,8 @@ package com.medicinelocator.salesservice.presentation.controller;
 import com.medicinelocator.salesservice.application.dto.response.DailySummaryResponse;
 import com.medicinelocator.salesservice.application.dto.response.ReceiptResponse;
 import com.medicinelocator.salesservice.application.dto.response.SaleSummaryResponse;
+import com.medicinelocator.salesservice.application.dto.response.SalesAnalyticsResponse;
+import com.medicinelocator.salesservice.application.dto.response.TopMedicineResponse;
 import com.medicinelocator.salesservice.application.mapper.SaleMapper;
 import com.medicinelocator.salesservice.application.service.SalesQueryService;
 import com.medicinelocator.salesservice.domain.model.Sale;
@@ -10,9 +12,14 @@ import com.medicinelocator.salesservice.infrastructure.security.CurrentUser;
 import com.medicinelocator.salesservice.infrastructure.security.CurrentUserProvider;
 import com.medicinelocator.salesservice.infrastructure.security.PermissionConstants;
 import com.medicinelocator.salesservice.infrastructure.security.SecurityUtils;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,6 +29,7 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/api/sales")
+@Validated
 public class SalesController {
 
     private final SalesQueryService salesQueryService;
@@ -55,6 +63,33 @@ public class SalesController {
         CurrentUser currentUser = currentUserProvider.getCurrentUser();
         UUID pharmacyId = securityUtils.requirePharmacyContext(currentUser, PermissionConstants.VIEW_REPORTS);
         return ResponseEntity.ok(salesQueryService.todaySummary(pharmacyId));
+    }
+
+    @GetMapping("/analytics")
+    public ResponseEntity<SalesAnalyticsResponse> analytics(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        UUID pharmacyId = securityUtils.requirePharmacyContext(currentUser, PermissionConstants.VIEW_REPORTS);
+
+        LocalDate today = LocalDate.now();
+        LocalDate effectiveTo = to != null ? to : today;
+        LocalDate effectiveFrom = from != null ? from : today.withDayOfMonth(1);
+        return ResponseEntity.ok(salesQueryService.analytics(pharmacyId, effectiveFrom, effectiveTo));
+    }
+
+    @GetMapping("/analytics/top-medicines")
+    public ResponseEntity<List<TopMedicineResponse>> topMedicines(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit) {
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        UUID pharmacyId = securityUtils.requirePharmacyContext(currentUser, PermissionConstants.VIEW_REPORTS);
+
+        LocalDate today = LocalDate.now();
+        LocalDate effectiveTo = to != null ? to : today;
+        LocalDate effectiveFrom = from != null ? from : today.withDayOfMonth(1);
+        return ResponseEntity.ok(salesQueryService.topMedicines(pharmacyId, effectiveFrom, effectiveTo, limit));
     }
 
     @GetMapping("/{saleId}")

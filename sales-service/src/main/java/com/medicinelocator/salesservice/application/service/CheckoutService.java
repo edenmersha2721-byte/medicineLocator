@@ -76,11 +76,12 @@ public class CheckoutService {
             InventoryClient.DeductedItem snapshot = priceByMedicine.get(reqItem.getMedicineId());
             BigDecimal unitPrice = snapshot != null && snapshot.unitPrice() != null
                     ? snapshot.unitPrice() : BigDecimal.ZERO;
+            BigDecimal purchasePrice = snapshot != null ? snapshot.purchasePrice() : null;
             String name = snapshot != null ? snapshot.medicineName() : null;
 
             SaleItem item = new SaleItem(
                     UUID.randomUUID(), saleId, reqItem.getMedicineId(), name,
-                    reqItem.getQuantity(), unitPrice);
+                    reqItem.getQuantity(), unitPrice, purchasePrice);
             items.add(item);
             total = total.add(item.lineTotal());
         }

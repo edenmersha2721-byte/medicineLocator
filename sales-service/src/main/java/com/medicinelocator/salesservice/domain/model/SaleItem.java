@@ -15,18 +15,20 @@ public class SaleItem {
     private String medicineName;
     private int quantity;
     private BigDecimal unitPrice;
+    private BigDecimal purchasePrice; // cost snapshot at sale time, for profit reporting
 
     public SaleItem() {
     }
 
     public SaleItem(UUID id, UUID saleId, UUID medicineId, String medicineName,
-                    int quantity, BigDecimal unitPrice) {
+                    int quantity, BigDecimal unitPrice, BigDecimal purchasePrice) {
         this.id = id;
         this.saleId = saleId;
         this.medicineId = medicineId;
         this.medicineName = medicineName;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
+        this.purchasePrice = purchasePrice;
     }
 
     public BigDecimal lineTotal() {
@@ -34,6 +36,13 @@ public class SaleItem {
             return BigDecimal.ZERO;
         }
         return unitPrice.multiply(BigDecimal.valueOf(quantity));
+    }
+
+    /** Profit for this line = (sell - buy) * quantity. Treats null cost as zero. */
+    public BigDecimal lineProfit() {
+        BigDecimal sell = unitPrice != null ? unitPrice : BigDecimal.ZERO;
+        BigDecimal buy = purchasePrice != null ? purchasePrice : BigDecimal.ZERO;
+        return sell.subtract(buy).multiply(BigDecimal.valueOf(quantity));
     }
 
     public UUID getId() { return id; }
@@ -53,4 +62,7 @@ public class SaleItem {
 
     public BigDecimal getUnitPrice() { return unitPrice; }
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
+
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(BigDecimal purchasePrice) { this.purchasePrice = purchasePrice; }
 }

@@ -47,6 +47,7 @@ public class SaleRepositoryImpl implements SaleRepository {
             itemEntity.setMedicineName(item.getMedicineName());
             itemEntity.setQuantity(item.getQuantity());
             itemEntity.setUnitPrice(item.getUnitPrice());
+            itemEntity.setPurchasePrice(item.getPurchasePrice());
             item.setSaleId(savedHeader.getId());
             SaleItemEntity savedItem = itemJpaRepository.save(itemEntity);
             item.setId(savedItem.getId());
@@ -88,6 +89,13 @@ public class SaleRepositoryImpl implements SaleRepository {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<SaleItem> findItemsBetween(UUID pharmacyId, LocalDateTime from, LocalDateTime to) {
+        return itemJpaRepository.findItemsBetween(pharmacyId, from, to).stream()
+                .map(this::toItemDomain)
+                .collect(Collectors.toList());
+    }
+
     private List<SaleItem> loadItems(UUID saleId) {
         return itemJpaRepository.findBySaleId(saleId).stream()
                 .map(this::toItemDomain)
@@ -113,7 +121,8 @@ public class SaleRepositoryImpl implements SaleRepository {
                 entity.getMedicineId(),
                 entity.getMedicineName(),
                 entity.getQuantity(),
-                entity.getUnitPrice()
+                entity.getUnitPrice(),
+                entity.getPurchasePrice()
         );
     }
 }

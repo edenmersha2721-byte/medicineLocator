@@ -75,6 +75,11 @@ public class MedicineRepositoryImpl implements MedicineService {
     }
 
     @Override
+    public long countActiveMedicines(UUID pharmacyId) {
+        return jpaRepository.countByPharmacyIdAndActiveTrue(pharmacyId);
+    }
+
+    @Override
     public List<Medicine> findLowStock(UUID pharmacyId) {
         return jpaRepository.findLowStock(pharmacyId).stream()
                 .map(this::toDomain)

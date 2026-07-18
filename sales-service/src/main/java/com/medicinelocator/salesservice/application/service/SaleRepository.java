@@ -1,6 +1,7 @@
 package com.medicinelocator.salesservice.application.service;
 
 import com.medicinelocator.salesservice.domain.model.Sale;
+import com.medicinelocator.salesservice.domain.model.SaleItem;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,4 +24,7 @@ public interface SaleRepository {
 
     /** Sales for a pharmacy within a time window (headers only). */
     List<Sale> findBetween(UUID pharmacyId, LocalDateTime from, LocalDateTime to);
+
+    /** All sale-item lines for a pharmacy within a time window (for analytics). */
+    List<SaleItem> findItemsBetween(UUID pharmacyId, LocalDateTime from, LocalDateTime to);
 }

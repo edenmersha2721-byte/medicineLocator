@@ -22,5 +22,5 @@ public interface InventoryClient {
     record Line(UUID medicineId, int quantity) {}
 
     /** Result of deducting one line: the medicine's snapshot at sale time. */
-    record DeductedItem(UUID medicineId, String medicineName, BigDecimal unitPrice) {}
+    record DeductedItem(UUID medicineId, String medicineName, BigDecimal unitPrice, BigDecimal purchasePrice) {}
 }

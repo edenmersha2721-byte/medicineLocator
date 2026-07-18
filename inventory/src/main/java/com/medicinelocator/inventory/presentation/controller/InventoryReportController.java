@@ -1,5 +1,6 @@
 package com.medicinelocator.inventory.presentation.controller;
 
+import com.medicinelocator.inventory.application.dto.response.InventoryStatsResponse;
 import com.medicinelocator.inventory.application.dto.response.MedicineBatchResponse;
 import com.medicinelocator.inventory.application.dto.response.MedicineResponse;
 import com.medicinelocator.inventory.application.dto.response.StockMovementResponse;
@@ -84,6 +85,12 @@ public class InventoryReportController {
                 .map(medicineMapper::toMedicineResponse)
                 .toList();
         return ResponseEntity.ok(medicines);
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<InventoryStatsResponse> stats(@PathVariable UUID pharmacyId) {
+        authorize(pharmacyId);
+        return ResponseEntity.ok(reportService.stats(pharmacyId));
     }
 
     @GetMapping("/expiring")

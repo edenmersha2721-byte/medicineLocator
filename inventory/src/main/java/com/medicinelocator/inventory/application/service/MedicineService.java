@@ -28,6 +28,8 @@ public interface MedicineService {
                                           Boolean availableOnly, Boolean requiresPrescription,
                                           Pageable pageable);
 
+    long countActiveMedicines(UUID pharmacyId);
+
     List<Medicine> findLowStock(UUID pharmacyId);
 
     List<Medicine> findExpiringBetween(UUID pharmacyId, LocalDate from, LocalDate to);
