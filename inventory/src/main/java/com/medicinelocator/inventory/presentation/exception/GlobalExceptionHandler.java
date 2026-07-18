@@ -44,6 +44,14 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), LocalDateTime.now(), null));
     }
 
+    @ExceptionHandler({SupplierNotFoundException.class, PurchaseOrderNotFoundException.class})
+    public ResponseEntity<ErrorDetails> handleResourceNotFound(
+            RuntimeException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDetails(
+                HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage(),
+                request.getRequestURI(), LocalDateTime.now(), null));
+    }
+
     @ExceptionHandler(InsufficientStockException.class)
     public ResponseEntity<ErrorDetails> handleInsufficientStock(
             InsufficientStockException ex, HttpServletRequest request) {
