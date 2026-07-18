@@ -12,6 +12,9 @@ public enum NotificationType {
     PHARMACY_REJECTED,          // admin rejected the pharmacy (with reason)
     LOW_STOCK,                  // a medicine dropped below the low-stock threshold
     OUT_OF_STOCK,               // a medicine reached zero stock
+    MEDICINE_EXPIRING,          // a medicine/batch is expiring soon
+    PURCHASE_RECEIVED,          // a purchase order was received into stock
+    SALE_COMPLETED,             // a POS sale receipt was completed
     MEDICINE_UPDATE_REMINDER,   // nightly reminder to keep medicines up to date
 
     // ---- Customer ----

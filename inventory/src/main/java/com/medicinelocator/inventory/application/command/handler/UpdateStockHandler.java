@@ -5,14 +5,19 @@ import com.medicinelocator.inventory.application.dto.response.PharmacyProfileRes
 import com.medicinelocator.inventory.application.service.MedicineService;
 import com.medicinelocator.inventory.application.service.PharmacyProfileService;
 import com.medicinelocator.inventory.application.service.SearchIndexClient;
+import com.medicinelocator.inventory.application.service.StockMovementRecorder;
 import com.medicinelocator.inventory.application.service.StockNotificationPublisher;
+import com.medicinelocator.inventory.domain.enums.StockMovementType;
 import com.medicinelocator.inventory.domain.exception.MedicineNotFoundException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.redis.InventoryCacheService;
+import com.medicinelocator.inventory.infrastructure.security.CurrentUserProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Component
 public class UpdateStockHandler {
@@ -24,17 +29,23 @@ public class UpdateStockHandler {
     private final SearchIndexClient searchIndexClient;
     private final InventoryCacheService cacheService;
     private final StockNotificationPublisher stockNotificationPublisher;
+    private final StockMovementRecorder stockMovementRecorder;
+    private final CurrentUserProvider currentUserProvider;
 
     public UpdateStockHandler(MedicineService medicineService,
                               PharmacyProfileService pharmacyProfileService,
                               SearchIndexClient searchIndexClient,
                               InventoryCacheService cacheService,
-                              StockNotificationPublisher stockNotificationPublisher) {
+                              StockNotificationPublisher stockNotificationPublisher,
+                              StockMovementRecorder stockMovementRecorder,
+                              CurrentUserProvider currentUserProvider) {
         this.medicineService = medicineService;
         this.pharmacyProfileService = pharmacyProfileService;
         this.searchIndexClient = searchIndexClient;
         this.cacheService = cacheService;
         this.stockNotificationPublisher = stockNotificationPublisher;
+        this.stockMovementRecorder = stockMovementRecorder;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @Transactional
@@ -56,15 +67,35 @@ public class UpdateStockHandler {
                 command.isRequiresPrescription(),
                 command.getExpiryDate()
         );
+        medicine.setPurchasePrice(command.getPurchasePrice());
+        medicine.setMinimumStockLevel(command.getMinimumStockLevel());
+        medicine.setSupplierId(command.getSupplierId());
+        medicine.setBarcode(command.getBarcode());
+        medicine.setManufacturer(command.getManufacturer());
 
         Medicine updated = medicineService.update(medicine);
         cacheService.evictPharmacyInventoryCache(command.getPharmacyId());
+
+        int delta = updated.getStockQuantity() - oldQty;
+        if (delta != 0) {
+            stockMovementRecorder.record(updated, StockMovementType.ADJUSTMENT,
+                    delta, updated.getStockQuantity(),
+                    "Stock adjusted via medicine update", resolveCurrentUserId());
+        }
 
         pushToSearchIndex(updated);
         stockNotificationPublisher.onStockChanged(updated, oldQty, updated.getStockQuantity());
 
         log.info("Medicine updated: id={} pharmacyId={}", updated.getId(), updated.getPharmacyId());
         return updated;
+    }
+
+    private UUID resolveCurrentUserId() {
+        try {
+            return currentUserProvider.getCurrentUser().getUserId();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void pushToSearchIndex(Medicine medicine) {

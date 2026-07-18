@@ -3,6 +3,7 @@ package com.medicinelocator.reportservice.presentation.exception;
 import com.medicinelocator.reportservice.domain.exception.DuplicateReportException;
 import com.medicinelocator.reportservice.domain.exception.ReportAccessDeniedException;
 import com.medicinelocator.reportservice.domain.exception.ReportNotFoundException;
+import com.medicinelocator.reportservice.domain.exception.SupportTicketNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +43,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ReportNotFoundException.class)
     public ResponseEntity<ErrorDetails> handleNotFound(
             ReportNotFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDetails(
+                HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage(),
+                request.getRequestURI(), LocalDateTime.now(), null));
+    }
+
+    @ExceptionHandler(SupportTicketNotFoundException.class)
+    public ResponseEntity<ErrorDetails> handleTicketNotFound(
+            SupportTicketNotFoundException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorDetails(
                 HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage(),
                 request.getRequestURI(), LocalDateTime.now(), null));

@@ -12,12 +12,14 @@ import com.medicinelocator.auth.domain.model.Admin;
 import com.medicinelocator.auth.domain.model.Customer;
 import com.medicinelocator.auth.domain.model.Pharmacy;
 import com.medicinelocator.auth.domain.model.RefreshToken;
+import com.medicinelocator.auth.domain.model.Staff;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -29,6 +31,7 @@ public class LoginHandler {
     private final CustomerService customerService;
     private final PharmacyService pharmacyService;
     private final AdminService adminService;
+    private final StaffService staffService;
     private final PasswordHasher passwordHasher;
     private final TokenService tokenService;
 
@@ -38,11 +41,13 @@ public class LoginHandler {
     public LoginHandler(CustomerService customerService,
                         PharmacyService pharmacyService,
                         AdminService adminService,
+                        StaffService staffService,
                         PasswordHasher passwordHasher,
                         TokenService tokenService) {
         this.customerService = customerService;
         this.pharmacyService = pharmacyService;
         this.adminService = adminService;
+        this.staffService = staffService;
         this.passwordHasher = passwordHasher;
         this.tokenService = tokenService;
     }
@@ -64,6 +69,11 @@ public class LoginHandler {
         Optional<Admin> adminOpt = adminService.findByEmail(email);
         if (adminOpt.isPresent()) {
             return loginAsAdmin(adminOpt.get(), command.getPassword());
+        }
+
+        Optional<Staff> staffOpt = staffService.findByEmail(email);
+        if (staffOpt.isPresent()) {
+            return loginAsStaff(staffOpt.get(), command.getPassword());
         }
 
         throw new IllegalArgumentException("Invalid email or password");
@@ -139,11 +149,32 @@ public class LoginHandler {
         pharmacy.resetFailedLoginAttempts();
         pharmacyService.update(pharmacy);
 
-        String accessToken = tokenService.generateAccessToken(pharmacy.getId(), pharmacy.getEmail(), Role.PHARMACY);
+        // Owner token carries its own id as pharmacyId; permissions omitted ==
+        // "unrestricted" (the owner implicitly holds every permission).
+        String accessToken = tokenService.generateAccessToken(
+                pharmacy.getId(), pharmacy.getEmail(), Role.PHARMACY, pharmacy.getId(), null);
         RefreshToken refreshToken = tokenService.generateRefreshToken(pharmacy.getId(), Role.PHARMACY);
 
         log.info("Pharmacy logged in: email={}", pharmacy.getEmail());
         return new AuthResponse(accessToken, refreshToken.getTokenHash(), "Bearer", accessTokenExpiration, "PHARMACY");
+    }
+
+    private AuthResponse loginAsStaff(Staff staff, String rawPassword) {
+        if (!passwordHasher.matches(rawPassword, staff.getPasswordHash())) {
+            throw new IllegalArgumentException("Invalid email or password");
+        }
+        if (!staff.isActive()) {
+            throw new AccountLockedException("This staff account has been deactivated by the pharmacy.");
+        }
+
+        List<String> permissions = staff.getPermissions().stream().map(Enum::name).toList();
+        String accessToken = tokenService.generateAccessToken(
+                staff.getId(), staff.getEmail(), Role.PHARMACY_STAFF, staff.getPharmacyId(), permissions);
+        RefreshToken refreshToken = tokenService.generateRefreshToken(staff.getId(), Role.PHARMACY_STAFF);
+
+        log.info("Staff logged in: email={} pharmacyId={}", staff.getEmail(), staff.getPharmacyId());
+        return new AuthResponse(accessToken, refreshToken.getTokenHash(), "Bearer",
+                accessTokenExpiration, "PHARMACY_STAFF");
     }
 
     private AuthResponse loginAsAdmin(Admin admin, String rawPassword) {

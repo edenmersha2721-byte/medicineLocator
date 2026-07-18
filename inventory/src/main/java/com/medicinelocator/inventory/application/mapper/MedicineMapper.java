@@ -25,7 +25,12 @@ public class MedicineMapper {
                 request.getPrice(),
                 request.getStockQuantity(),
                 request.isRequiresPrescription(),
-                request.getExpiryDate()
+                request.getExpiryDate(),
+                request.getPurchasePrice(),
+                request.getMinimumStockLevel(),
+                request.getSupplierId(),
+                trimOrNull(request.getBarcode()),
+                trimOrNull(request.getManufacturer())
         );
     }
 
@@ -42,7 +47,12 @@ public class MedicineMapper {
                 request.getPrice(),
                 request.getStockQuantity(),
                 request.isRequiresPrescription(),
-                request.getExpiryDate()
+                request.getExpiryDate(),
+                request.getPurchasePrice(),
+                request.getMinimumStockLevel(),
+                request.getSupplierId(),
+                trimOrNull(request.getBarcode()),
+                trimOrNull(request.getManufacturer())
         );
     }
 
@@ -60,6 +70,11 @@ public class MedicineMapper {
         response.setAvailable(medicine.isAvailable());
         response.setRequiresPrescription(medicine.isRequiresPrescription());
         response.setExpiryDate(medicine.getExpiryDate());
+        response.setPurchasePrice(medicine.getPurchasePrice());
+        response.setMinimumStockLevel(medicine.getMinimumStockLevel());
+        response.setSupplierId(medicine.getSupplierId());
+        response.setBarcode(medicine.getBarcode());
+        response.setManufacturer(medicine.getManufacturer());
         response.setActive(medicine.isActive());
         response.setCreatedAt(medicine.getCreatedAt());
         response.setUpdatedAt(medicine.getUpdatedAt());

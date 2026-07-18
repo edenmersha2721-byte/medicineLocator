@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,4 +48,36 @@ public interface MedicineJpaRepository extends JpaRepository<MedicineEntity, UUI
             @Param("requiresPrescription") Boolean requiresPrescription,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT m FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+              AND m.stockQuantity <= m.minimumStockLevel
+            ORDER BY m.stockQuantity ASC
+            """)
+    List<MedicineEntity> findLowStock(@Param("pharmacyId") UUID pharmacyId);
+
+    @Query("""
+            SELECT m FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+              AND m.expiryDate IS NOT NULL
+              AND m.expiryDate BETWEEN :from AND :to
+            ORDER BY m.expiryDate ASC
+            """)
+    List<MedicineEntity> findExpiringBetween(@Param("pharmacyId") UUID pharmacyId,
+                                             @Param("from") LocalDate from,
+                                             @Param("to") LocalDate to);
+
+    @Query("""
+            SELECT m FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+              AND m.expiryDate IS NOT NULL
+              AND m.expiryDate < :today
+            ORDER BY m.expiryDate ASC
+            """)
+    List<MedicineEntity> findExpired(@Param("pharmacyId") UUID pharmacyId,
+                                     @Param("today") LocalDate today);
 }

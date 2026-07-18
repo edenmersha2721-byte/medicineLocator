@@ -5,10 +5,13 @@ import com.medicinelocator.inventory.application.dto.response.PharmacyProfileRes
 import com.medicinelocator.inventory.application.service.MedicineService;
 import com.medicinelocator.inventory.application.service.PharmacyProfileService;
 import com.medicinelocator.inventory.application.service.SearchIndexClient;
+import com.medicinelocator.inventory.application.service.StockMovementRecorder;
 import com.medicinelocator.inventory.application.service.StockNotificationPublisher;
+import com.medicinelocator.inventory.domain.enums.StockMovementType;
 import com.medicinelocator.inventory.domain.exception.DuplicateMedicineException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.redis.InventoryCacheService;
+import com.medicinelocator.inventory.infrastructure.security.CurrentUserProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -27,17 +30,23 @@ public class AddMedicineHandler {
     private final SearchIndexClient searchIndexClient;
     private final InventoryCacheService cacheService;
     private final StockNotificationPublisher stockNotificationPublisher;
+    private final StockMovementRecorder stockMovementRecorder;
+    private final CurrentUserProvider currentUserProvider;
 
     public AddMedicineHandler(MedicineService medicineService,
                               PharmacyProfileService pharmacyProfileService,
                               SearchIndexClient searchIndexClient,
                               InventoryCacheService cacheService,
-                              StockNotificationPublisher stockNotificationPublisher) {
+                              StockNotificationPublisher stockNotificationPublisher,
+                              StockMovementRecorder stockMovementRecorder,
+                              CurrentUserProvider currentUserProvider) {
         this.medicineService = medicineService;
         this.pharmacyProfileService = pharmacyProfileService;
         this.searchIndexClient = searchIndexClient;
         this.cacheService = cacheService;
         this.stockNotificationPublisher = stockNotificationPublisher;
+        this.stockMovementRecorder = stockMovementRecorder;
+        this.currentUserProvider = currentUserProvider;
     }
 
     @Transactional
@@ -68,9 +77,18 @@ public class AddMedicineHandler {
                 LocalDateTime.now(),
                 LocalDateTime.now()
         );
+        medicine.setPurchasePrice(command.getPurchasePrice());
+        medicine.setMinimumStockLevel(command.getMinimumStockLevel());
+        medicine.setSupplierId(command.getSupplierId());
+        medicine.setBarcode(command.getBarcode());
+        medicine.setManufacturer(command.getManufacturer());
 
         Medicine saved = medicineService.save(medicine);
         cacheService.evictPharmacyInventoryCache(command.getPharmacyId());
+
+        stockMovementRecorder.record(saved, StockMovementType.INITIAL,
+                saved.getStockQuantity(), saved.getStockQuantity(),
+                "Medicine added to inventory", resolveCurrentUserId());
 
         pushToSearchIndex(saved);
         stockNotificationPublisher.onMedicineAdded(saved, saved.getStockQuantity());
@@ -78,6 +96,14 @@ public class AddMedicineHandler {
         log.info("Medicine added: id={} pharmacyId={} name={}",
                 saved.getId(), saved.getPharmacyId(), saved.getMedicineName());
         return saved;
+    }
+
+    private UUID resolveCurrentUserId() {
+        try {
+            return currentUserProvider.getCurrentUser().getUserId();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void pushToSearchIndex(Medicine medicine) {

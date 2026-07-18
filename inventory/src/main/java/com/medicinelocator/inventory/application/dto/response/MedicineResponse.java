@@ -19,6 +19,11 @@ public class MedicineResponse {
     private boolean available;
     private boolean requiresPrescription;
     private LocalDate expiryDate;
+    private BigDecimal purchasePrice;
+    private int minimumStockLevel;
+    private UUID supplierId;
+    private String barcode;
+    private String manufacturer;
     private boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -63,6 +68,21 @@ public class MedicineResponse {
 
     public LocalDate getExpiryDate() { return expiryDate; }
     public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate; }
+
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(BigDecimal purchasePrice) { this.purchasePrice = purchasePrice; }
+
+    public int getMinimumStockLevel() { return minimumStockLevel; }
+    public void setMinimumStockLevel(int minimumStockLevel) { this.minimumStockLevel = minimumStockLevel; }
+
+    public UUID getSupplierId() { return supplierId; }
+    public void setSupplierId(UUID supplierId) { this.supplierId = supplierId; }
+
+    public String getBarcode() { return barcode; }
+    public void setBarcode(String barcode) { this.barcode = barcode; }
+
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String manufacturer) { this.manufacturer = manufacturer; }
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }

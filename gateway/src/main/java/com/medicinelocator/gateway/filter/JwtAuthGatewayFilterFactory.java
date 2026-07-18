@@ -38,6 +38,8 @@ public class JwtAuthGatewayFilterFactory extends AbstractGatewayFilterFactory<Jw
     private static final String HEADER_USER_ID = "X-User-Id";
     private static final String HEADER_USER_EMAIL = "X-User-Email";
     private static final String HEADER_USER_ROLE = "X-User-Role";
+    private static final String HEADER_PHARMACY_ID = "X-Pharmacy-Id";
+    private static final String HEADER_USER_PERMISSIONS = "X-User-Permissions";
 
     private final String jwtSecret;
     private final ReactiveStringRedisTemplate redisTemplate;
@@ -78,11 +80,20 @@ public class JwtAuthGatewayFilterFactory extends AbstractGatewayFilterFactory<Jw
                         try {
                             Claims claims = parseToken(token);
 
+                            String pharmacyId = claims.get("pharmacyId", String.class);
+                            String permissionsCsv = extractPermissions(claims);
+
+                            // Overwrite (set) identity headers so a client can never
+                            // spoof them — only the gateway-derived values survive.
                             ServerHttpRequest mutatedRequest = exchange.getRequest()
                                     .mutate()
-                                    .header(HEADER_USER_ID, claims.getSubject() != null ? claims.getSubject() : "")
-                                    .header(HEADER_USER_EMAIL, claims.get("email", String.class) != null ? claims.get("email", String.class) : "")
-                                    .header(HEADER_USER_ROLE, claims.get("role", String.class) != null ? claims.get("role", String.class) : "")
+                                    .headers(h -> {
+                                        h.set(HEADER_USER_ID, claims.getSubject() != null ? claims.getSubject() : "");
+                                        h.set(HEADER_USER_EMAIL, claims.get("email", String.class) != null ? claims.get("email", String.class) : "");
+                                        h.set(HEADER_USER_ROLE, claims.get("role", String.class) != null ? claims.get("role", String.class) : "");
+                                        h.set(HEADER_PHARMACY_ID, pharmacyId != null ? pharmacyId : "");
+                                        h.set(HEADER_USER_PERMISSIONS, permissionsCsv);
+                                    })
                                     .build();
 
                             return chain.filter(exchange.mutate().request(mutatedRequest).build());
@@ -97,6 +108,19 @@ public class JwtAuthGatewayFilterFactory extends AbstractGatewayFilterFactory<Jw
                         }
                     });
         };
+    }
+
+    /**
+     * The "permissions" claim is a JSON array of permission names. Flatten it to
+     * a comma-separated header value; empty string when absent (owner tokens omit
+     * it, meaning "unrestricted" — downstream treats a PHARMACY role as all-access).
+     */
+    private String extractPermissions(Claims claims) {
+        Object raw = claims.get("permissions");
+        if (raw instanceof java.util.List<?> list) {
+            return list.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
+        }
+        return "";
     }
 
     private Claims parseToken(String token) {

@@ -292,6 +292,15 @@ spring:
           filters:
             - JwtAuth
 
+        # REPORT SERVICE — ADMIN SUPPORT TICKETS (software-issue queue; must also
+        # precede auth-service-admin)
+        - id: report-service-admin-issues
+          uri: ${REPORT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/admin/issues/**
+          filters:
+            - JwtAuth
+
         # PAYMENT SERVICE — ADMIN billing/coupons (must precede auth-service-admin)
         - id: payment-service-admin
           uri: ${PAYMENT_SERVICE_URL:http://localhost:8088}
@@ -372,11 +381,36 @@ spring:
           filters:
             - JwtAuth
 
+        # REPORT SERVICE — SUPPORT TICKETS (customers AND pharmacies report
+        # software/experience issues to admin)
+        - id: report-service-issues
+          uri: ${REPORT_SERVICE_URL:http://localhost:8087}
+          predicates:
+            - Path=/api/issues/**
+          filters:
+            - JwtAuth
+
         # REPORT SERVICE — PHARMACY view/respond
         - id: report-service-pharmacy
           uri: ${REPORT_SERVICE_URL:http://localhost:8087}
           predicates:
             - Path=/api/pharmacy/reports/**
+          filters:
+            - JwtAuth
+
+        # AUTH SERVICE — PHARMACY staff management (owner creates/edits employees)
+        - id: auth-service-pharmacy-staff
+          uri: ${AUTH_SERVICE_URL}
+          predicates:
+            - Path=/api/pharmacy/staff/**
+          filters:
+            - JwtAuth
+
+        # SALES SERVICE — POS, checkout, receipts, pharmacy customers
+        - id: sales-service
+          uri: ${SALES_SERVICE_URL:http://localhost:8089}
+          predicates:
+            - Path=/api/sales/**,/api/pos/**,/api/pharmacy-customers/**
           filters:
             - JwtAuth
 

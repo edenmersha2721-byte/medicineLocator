@@ -4,6 +4,8 @@ import com.medicinelocator.inventory.domain.model.Medicine;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,4 +27,10 @@ public interface MedicineService {
                                           String genericName, String category,
                                           Boolean availableOnly, Boolean requiresPrescription,
                                           Pageable pageable);
+
+    List<Medicine> findLowStock(UUID pharmacyId);
+
+    List<Medicine> findExpiringBetween(UUID pharmacyId, LocalDate from, LocalDate to);
+
+    List<Medicine> findExpired(UUID pharmacyId, LocalDate today);
 }

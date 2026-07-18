@@ -33,6 +33,7 @@ public class SecurityConfig {
                         .requestMatchers("/internal/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/api/admin/**").authenticated()
+                        .requestMatchers("/api/pharmacy/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 .addFilterBefore(gatewayHeaderAuthenticationFilter,

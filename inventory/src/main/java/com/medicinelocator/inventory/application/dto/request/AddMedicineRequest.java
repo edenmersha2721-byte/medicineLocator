@@ -38,6 +38,20 @@ public class AddMedicineRequest {
 
     private LocalDate expiryDate;
 
+    @DecimalMin(value = "0.0", message = "Purchase price cannot be negative")
+    private BigDecimal purchasePrice;
+
+    @PositiveOrZero(message = "Minimum stock level cannot be negative")
+    private int minimumStockLevel;
+
+    private java.util.UUID supplierId;
+
+    @Size(max = 100, message = "Barcode must not exceed 100 characters")
+    private String barcode;
+
+    @Size(max = 255, message = "Manufacturer must not exceed 255 characters")
+    private String manufacturer;
+
     public String getMedicineName() { return medicineName; }
     public void setMedicineName(String medicineName) { this.medicineName = medicineName; }
 
@@ -66,4 +80,19 @@ public class AddMedicineRequest {
 
     public LocalDate getExpiryDate() { return expiryDate; }
     public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate; }
+
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(BigDecimal purchasePrice) { this.purchasePrice = purchasePrice; }
+
+    public int getMinimumStockLevel() { return minimumStockLevel; }
+    public void setMinimumStockLevel(int minimumStockLevel) { this.minimumStockLevel = minimumStockLevel; }
+
+    public java.util.UUID getSupplierId() { return supplierId; }
+    public void setSupplierId(java.util.UUID supplierId) { this.supplierId = supplierId; }
+
+    public String getBarcode() { return barcode; }
+    public void setBarcode(String barcode) { this.barcode = barcode; }
+
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String manufacturer) { this.manufacturer = manufacturer; }
 }

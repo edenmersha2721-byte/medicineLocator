@@ -7,8 +7,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 public class MedicineRepositoryImpl implements MedicineService {
@@ -71,6 +74,26 @@ public class MedicineRepositoryImpl implements MedicineService {
                 .map(this::toDomain);
     }
 
+    @Override
+    public List<Medicine> findLowStock(UUID pharmacyId) {
+        return jpaRepository.findLowStock(pharmacyId).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Medicine> findExpiringBetween(UUID pharmacyId, LocalDate from, LocalDate to) {
+        return jpaRepository.findExpiringBetween(pharmacyId, from, to).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Medicine> findExpired(UUID pharmacyId, LocalDate today) {
+        return jpaRepository.findExpired(pharmacyId, today).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
 
 
     private MedicineEntity toEntity(Medicine medicine) {
@@ -92,11 +115,16 @@ public class MedicineRepositoryImpl implements MedicineService {
         entity.setAvailable(medicine.isAvailable());
         entity.setRequiresPrescription(medicine.isRequiresPrescription());
         entity.setExpiryDate(medicine.getExpiryDate());
+        entity.setPurchasePrice(medicine.getPurchasePrice());
+        entity.setMinimumStockLevel(medicine.getMinimumStockLevel());
+        entity.setSupplierId(medicine.getSupplierId());
+        entity.setBarcode(medicine.getBarcode());
+        entity.setManufacturer(medicine.getManufacturer());
         entity.setActive(medicine.isActive());
     }
 
     private Medicine toDomain(MedicineEntity entity) {
-        return new Medicine(
+        Medicine medicine = new Medicine(
                 entity.getId(),
                 entity.getPharmacyId(),
                 entity.getMedicineName(),
@@ -113,5 +141,11 @@ public class MedicineRepositoryImpl implements MedicineService {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+        medicine.setPurchasePrice(entity.getPurchasePrice());
+        medicine.setMinimumStockLevel(entity.getMinimumStockLevel());
+        medicine.setSupplierId(entity.getSupplierId());
+        medicine.setBarcode(entity.getBarcode());
+        medicine.setManufacturer(entity.getManufacturer());
+        return medicine;
     }
 }

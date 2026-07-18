@@ -17,11 +17,18 @@ public class UpdateStockCommand {
     private final int stockQuantity;
     private final boolean requiresPrescription;
     private final LocalDate expiryDate;
+    private final BigDecimal purchasePrice;
+    private final int minimumStockLevel;
+    private final UUID supplierId;
+    private final String barcode;
+    private final String manufacturer;
 
     public UpdateStockCommand(UUID pharmacyId, UUID medicineId, String medicineName,
                               String genericName, String brandName, String category,
                               String description, BigDecimal price, int stockQuantity,
-                              boolean requiresPrescription, LocalDate expiryDate) {
+                              boolean requiresPrescription, LocalDate expiryDate,
+                              BigDecimal purchasePrice, int minimumStockLevel,
+                              UUID supplierId, String barcode, String manufacturer) {
         this.pharmacyId = pharmacyId;
         this.medicineId = medicineId;
         this.medicineName = medicineName;
@@ -33,6 +40,11 @@ public class UpdateStockCommand {
         this.stockQuantity = stockQuantity;
         this.requiresPrescription = requiresPrescription;
         this.expiryDate = expiryDate;
+        this.purchasePrice = purchasePrice;
+        this.minimumStockLevel = minimumStockLevel;
+        this.supplierId = supplierId;
+        this.barcode = barcode;
+        this.manufacturer = manufacturer;
     }
 
     public UUID getPharmacyId() { return pharmacyId; }
@@ -46,4 +58,9 @@ public class UpdateStockCommand {
     public int getStockQuantity() { return stockQuantity; }
     public boolean isRequiresPrescription() { return requiresPrescription; }
     public LocalDate getExpiryDate() { return expiryDate; }
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public int getMinimumStockLevel() { return minimumStockLevel; }
+    public UUID getSupplierId() { return supplierId; }
+    public String getBarcode() { return barcode; }
+    public String getManufacturer() { return manufacturer; }
 }

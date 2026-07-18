@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -38,17 +39,30 @@ public class JwtTokenService implements TokenService {
 
     @Override
     public String generateAccessToken(UUID userId, String email, Role role) {
+        return generateAccessToken(userId, email, role, null, null);
+    }
+
+    @Override
+    public String generateAccessToken(UUID userId, String email, Role role,
+                                      UUID pharmacyId, List<String> permissions) {
         SecretKey key = getSigningKey();
         long now = System.currentTimeMillis();
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(userId.toString())
                 .claim("email", email)
                 .claim("role", role.name())
                 .issuedAt(new Date(now))
-                .expiration(new Date(now + jwtProperties.getAccessTokenExpiration()))
-                .signWith(key)
-                .compact();
+                .expiration(new Date(now + jwtProperties.getAccessTokenExpiration()));
+
+        if (pharmacyId != null) {
+            builder.claim("pharmacyId", pharmacyId.toString());
+        }
+        if (permissions != null && !permissions.isEmpty()) {
+            builder.claim("permissions", permissions);
+        }
+
+        return builder.signWith(key).compact();
     }
 
     @Override

@@ -64,6 +64,21 @@ public class MedicineEntity {
     @Column(name = "expiry_date")
     private LocalDate expiryDate;
 
+    @Column(name = "purchase_price", precision = 12, scale = 2)
+    private BigDecimal purchasePrice;
+
+    @Column(name = "minimum_stock_level", nullable = false)
+    private int minimumStockLevel;
+
+    @Column(name = "supplier_id")
+    private UUID supplierId;
+
+    @Column(name = "barcode", length = 100)
+    private String barcode;
+
+    @Column(name = "manufacturer", length = 255)
+    private String manufacturer;
+
     @Column(name = "active", nullable = false)
     private boolean active;
 
@@ -121,6 +136,21 @@ public class MedicineEntity {
 
     public LocalDate getExpiryDate() { return expiryDate; }
     public void setExpiryDate(LocalDate expiryDate) { this.expiryDate = expiryDate; }
+
+    public BigDecimal getPurchasePrice() { return purchasePrice; }
+    public void setPurchasePrice(BigDecimal purchasePrice) { this.purchasePrice = purchasePrice; }
+
+    public int getMinimumStockLevel() { return minimumStockLevel; }
+    public void setMinimumStockLevel(int minimumStockLevel) { this.minimumStockLevel = minimumStockLevel; }
+
+    public UUID getSupplierId() { return supplierId; }
+    public void setSupplierId(UUID supplierId) { this.supplierId = supplierId; }
+
+    public String getBarcode() { return barcode; }
+    public void setBarcode(String barcode) { this.barcode = barcode; }
+
+    public String getManufacturer() { return manufacturer; }
+    public void setManufacturer(String manufacturer) { this.manufacturer = manufacturer; }
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }

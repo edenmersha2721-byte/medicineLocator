@@ -30,7 +30,7 @@ class IndexMedicineHandlerTest {
                 "Analgesic", "Pain reliever", false,
                 new BigDecimal("12.50"), 50, true, true,
                 UUID.randomUUID(), "ABC Pharmacy", "1 Main St", "Addis Ababa",
-                9.0, 38.7
+                9.0, 38.7, true
         );
     }
 
