@@ -143,6 +143,10 @@ rest-client:
 inventory:
   # Stock at or below this level triggers a LOW_STOCK notification.
   low-stock-threshold: ${INVENTORY_LOW_STOCK_THRESHOLD:10}
+  # Batches expiring within this many days are flagged by the daily expiry scan.
+  expiry-warning-days: ${INVENTORY_EXPIRY_WARNING_DAYS:30}
+  # Cron for the expiry scan (default: every day at 06:00).
+  expiry-scan-cron: ${INVENTORY_EXPIRY_SCAN_CRON:0 0 6 * * *}
   cache:
     pharmacy-medicines-ttl-seconds: 120
     search-ttl-seconds: 60

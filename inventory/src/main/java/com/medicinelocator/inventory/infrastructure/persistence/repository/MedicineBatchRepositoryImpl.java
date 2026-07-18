@@ -60,6 +60,13 @@ public class MedicineBatchRepositoryImpl implements MedicineBatchRepository {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<MedicineBatch> findExpiringBetweenAllPharmacies(LocalDate from, LocalDate to) {
+        return jpaRepository.findAllExpiringBetween(from, to).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
     private void mapDomainToEntity(MedicineBatch batch, MedicineBatchEntity entity) {
         entity.setMedicineId(batch.getMedicineId());
         entity.setPharmacyId(batch.getPharmacyId());

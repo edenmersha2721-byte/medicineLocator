@@ -40,4 +40,15 @@ public interface MedicineBatchJpaRepository extends JpaRepository<MedicineBatchE
             """)
     List<MedicineBatchEntity> findExpired(@Param("pharmacyId") UUID pharmacyId,
                                           @Param("today") LocalDate today);
+
+    /** Expiring batches across ALL pharmacies (for the scheduled expiry scan). */
+    @Query("""
+            SELECT b FROM MedicineBatchEntity b
+            WHERE b.quantity > 0
+              AND b.expiryDate IS NOT NULL
+              AND b.expiryDate BETWEEN :from AND :to
+            ORDER BY b.pharmacyId ASC, b.expiryDate ASC
+            """)
+    List<MedicineBatchEntity> findAllExpiringBetween(@Param("from") LocalDate from,
+                                                     @Param("to") LocalDate to);
 }

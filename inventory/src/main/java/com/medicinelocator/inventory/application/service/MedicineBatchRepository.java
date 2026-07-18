@@ -22,4 +22,7 @@ public interface MedicineBatchRepository {
     List<MedicineBatch> findExpiringBetween(UUID pharmacyId, LocalDate from, LocalDate to);
 
     List<MedicineBatch> findExpired(UUID pharmacyId, LocalDate today);
+
+    /** Expiring batches across ALL pharmacies (for the scheduled expiry scan). */
+    List<MedicineBatch> findExpiringBetweenAllPharmacies(LocalDate from, LocalDate to);
 }
