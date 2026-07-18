@@ -9,7 +9,9 @@ import com.medicinelocator.inventory.application.dto.response.*;
 import com.medicinelocator.inventory.application.mapper.MedicineMapper;
 import com.medicinelocator.inventory.application.query.*;
 import com.medicinelocator.inventory.application.query.handler.*;
+import com.medicinelocator.inventory.application.service.MedicineService;
 import com.medicinelocator.inventory.application.service.SubscriptionAccessChecker;
+import com.medicinelocator.inventory.domain.exception.MedicineNotFoundException;
 import com.medicinelocator.inventory.domain.exception.SubscriptionRequiredException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.security.CurrentUser;
@@ -41,6 +43,7 @@ public class InventoryController {
     private final GetMedicineByIdHandler getMedicineByIdHandler;
     private final SearchMedicinesHandler searchMedicinesHandler;
     private final MedicineMapper medicineMapper;
+    private final MedicineService medicineService;
     private final CurrentUserProvider currentUserProvider;
     private final SecurityUtils securityUtils;
     private final SubscriptionAccessChecker subscriptionAccessChecker;
@@ -54,6 +57,7 @@ public class InventoryController {
                                GetMedicineByIdHandler getMedicineByIdHandler,
                                SearchMedicinesHandler searchMedicinesHandler,
                                MedicineMapper medicineMapper,
+                               MedicineService medicineService,
                                CurrentUserProvider currentUserProvider,
                                SecurityUtils securityUtils,
                                SubscriptionAccessChecker subscriptionAccessChecker) {
@@ -66,6 +70,7 @@ public class InventoryController {
         this.getMedicineByIdHandler = getMedicineByIdHandler;
         this.searchMedicinesHandler = searchMedicinesHandler;
         this.medicineMapper = medicineMapper;
+        this.medicineService = medicineService;
         this.currentUserProvider = currentUserProvider;
         this.securityUtils = securityUtils;
         this.subscriptionAccessChecker = subscriptionAccessChecker;
@@ -181,6 +186,40 @@ public class InventoryController {
         return ResponseEntity.ok(getPharmacyInventoryHandler.handle(query));
     }
 
+
+    /** Barcode (GTIN/EAN) scan lookup for POS / receiving. */
+    @GetMapping("/pharmacies/{pharmacyId}/medicines/barcode/{barcode}")
+    public ResponseEntity<MedicineResponse> getMedicineByBarcode(
+            @PathVariable UUID pharmacyId,
+            @PathVariable String barcode) {
+
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.VIEW_INVENTORY);
+
+        Medicine medicine = medicineService.findByBarcode(pharmacyId, barcode)
+                .orElseThrow(() -> new MedicineNotFoundException(
+                        "No medicine found with barcode '" + barcode + "' for pharmacy: " + pharmacyId));
+        return ResponseEntity.ok(medicineMapper.toMedicineResponse(medicine));
+    }
+
+    /**
+     * Pharmacy-scoped name lookup: resolves medicine names (e.g. from a
+     * prescription's OCR output, or a POS type-ahead) to this pharmacy's own
+     * medicines so they can be added to a POS cart.
+     */
+    @GetMapping("/pharmacies/{pharmacyId}/medicines/lookup")
+    public ResponseEntity<List<MedicineResponse>> lookupMedicines(
+            @PathVariable UUID pharmacyId,
+            @RequestParam("q") String q) {
+
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        securityUtils.requirePharmacyAccess(currentUser, pharmacyId, PermissionConstants.VIEW_INVENTORY);
+
+        List<MedicineResponse> matches = medicineService.searchByName(pharmacyId, q).stream()
+                .map(medicineMapper::toMedicineResponse)
+                .toList();
+        return ResponseEntity.ok(matches);
+    }
 
     @GetMapping("/pharmacies/{pharmacyId}/medicines/{medicineId}")
     public ResponseEntity<MedicineResponse> getMedicineById(

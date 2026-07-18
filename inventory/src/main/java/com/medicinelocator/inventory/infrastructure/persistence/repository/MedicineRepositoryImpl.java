@@ -39,6 +39,18 @@ public class MedicineRepositoryImpl implements MedicineService {
     }
 
     @Override
+    public Optional<Medicine> findByBarcode(UUID pharmacyId, String barcode) {
+        return jpaRepository.findByPharmacyIdAndBarcodeAndActiveTrue(pharmacyId, barcode).map(this::toDomain);
+    }
+
+    @Override
+    public List<Medicine> searchByName(UUID pharmacyId, String query) {
+        return jpaRepository.searchByPharmacyAndName(pharmacyId, query).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Medicine update(Medicine medicine) {
         MedicineEntity entity = jpaRepository.findById(medicine.getId())
                 .orElseThrow(() -> new IllegalArgumentException(

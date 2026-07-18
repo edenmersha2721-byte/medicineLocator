@@ -22,6 +22,20 @@ public interface MedicineJpaRepository extends JpaRepository<MedicineEntity, UUI
 
     long countByPharmacyIdAndActiveTrue(UUID pharmacyId);
 
+    Optional<MedicineEntity> findByPharmacyIdAndBarcodeAndActiveTrue(UUID pharmacyId, String barcode);
+
+    @Query("""
+            SELECT m FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+              AND (LOWER(m.medicineName) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR LOWER(m.genericName) LIKE LOWER(CONCAT('%', :q, '%'))
+                   OR LOWER(m.brandName)   LIKE LOWER(CONCAT('%', :q, '%')))
+            ORDER BY m.medicineName ASC
+            """)
+    List<MedicineEntity> searchByPharmacyAndName(@Param("pharmacyId") UUID pharmacyId,
+                                                 @Param("q") String q);
+
     Page<MedicineEntity> findByPharmacyIdAndActiveTrue(UUID pharmacyId, Pageable pageable);
 
     Page<MedicineEntity> findByPharmacyIdAndActiveTrueAndAvailableTrue(UUID pharmacyId, Pageable pageable);

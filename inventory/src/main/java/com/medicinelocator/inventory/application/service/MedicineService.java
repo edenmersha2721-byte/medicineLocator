@@ -15,6 +15,10 @@ public interface MedicineService {
 
     Optional<Medicine> findByIdAndPharmacyId(UUID medicineId, UUID pharmacyId);
 
+    Optional<Medicine> findByBarcode(UUID pharmacyId, String barcode);
+
+    List<Medicine> searchByName(UUID pharmacyId, String query);
+
     boolean existsByPharmacyIdAndMedicineName(UUID pharmacyId, String medicineName);
 
     Medicine update(Medicine medicine);
