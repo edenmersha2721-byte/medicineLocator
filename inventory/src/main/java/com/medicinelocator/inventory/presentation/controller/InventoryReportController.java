@@ -1,9 +1,11 @@
 package com.medicinelocator.inventory.presentation.controller;
 
 import com.medicinelocator.inventory.application.dto.response.InventoryStatsResponse;
+import com.medicinelocator.inventory.application.dto.response.InventoryTrendsResponse;
 import com.medicinelocator.inventory.application.dto.response.MedicineBatchResponse;
 import com.medicinelocator.inventory.application.dto.response.MedicineResponse;
 import com.medicinelocator.inventory.application.dto.response.StockMovementResponse;
+import com.medicinelocator.inventory.application.dto.response.StockMovementSummaryResponse;
 import com.medicinelocator.inventory.application.mapper.MedicineBatchMapper;
 import com.medicinelocator.inventory.application.mapper.MedicineMapper;
 import com.medicinelocator.inventory.application.mapper.StockMovementMapper;
@@ -91,6 +93,20 @@ public class InventoryReportController {
     public ResponseEntity<InventoryStatsResponse> stats(@PathVariable UUID pharmacyId) {
         authorize(pharmacyId);
         return ResponseEntity.ok(reportService.stats(pharmacyId));
+    }
+
+    @GetMapping("/stats/trends")
+    public ResponseEntity<InventoryTrendsResponse> trends(@PathVariable UUID pharmacyId) {
+        authorize(pharmacyId);
+        return ResponseEntity.ok(reportService.trends(pharmacyId));
+    }
+
+    @GetMapping("/movements/summary")
+    public ResponseEntity<List<StockMovementSummaryResponse>> movementsSummary(
+            @PathVariable UUID pharmacyId,
+            @RequestParam(defaultValue = "7") @Min(1) @Max(24) int months) {
+        authorize(pharmacyId);
+        return ResponseEntity.ok(reportService.movementsSummary(pharmacyId, months));
     }
 
     @GetMapping("/expiring")

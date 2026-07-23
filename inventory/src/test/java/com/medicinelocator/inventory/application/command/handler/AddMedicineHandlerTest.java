@@ -5,9 +5,12 @@ import com.medicinelocator.inventory.application.dto.response.PharmacyProfileRes
 import com.medicinelocator.inventory.application.service.MedicineService;
 import com.medicinelocator.inventory.application.service.PharmacyProfileService;
 import com.medicinelocator.inventory.application.service.SearchIndexClient;
+import com.medicinelocator.inventory.application.service.StockMovementRecorder;
+import com.medicinelocator.inventory.application.service.StockNotificationPublisher;
 import com.medicinelocator.inventory.domain.exception.DuplicateMedicineException;
 import com.medicinelocator.inventory.domain.model.Medicine;
 import com.medicinelocator.inventory.infrastructure.redis.InventoryCacheService;
+import com.medicinelocator.inventory.infrastructure.security.CurrentUserProvider;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +35,9 @@ class AddMedicineHandlerTest {
     @Mock private PharmacyProfileService pharmacyProfileService;
     @Mock private SearchIndexClient searchIndexClient;
     @Mock private InventoryCacheService cacheService;
+    @Mock private StockNotificationPublisher stockNotificationPublisher;
+    @Mock private StockMovementRecorder stockMovementRecorder;
+    @Mock private CurrentUserProvider currentUserProvider;
 
     @InjectMocks
     private AddMedicineHandler handler;
@@ -47,7 +53,12 @@ class AddMedicineHandlerTest {
                 new BigDecimal("12.50"),
                 100,
                 false,
-                LocalDate.now().plusYears(2)
+                LocalDate.now().plusYears(2),
+                new BigDecimal("8.00"),
+                10,
+                null,
+                null,
+                null
         );
     }
 
@@ -78,7 +89,7 @@ class AddMedicineHandlerTest {
         assertTrue(result.isAvailable());
         verify(cacheService).evictPharmacyInventoryCache(pharmacyId);
         verify(searchIndexClient).indexMedicine(any(Medicine.class),
-                eq("ABC Pharmacy"), eq("1 Main St"), eq("Addis Ababa"), eq(9.0), eq(38.7));
+                eq("ABC Pharmacy"), eq("1 Main St"), eq("Addis Ababa"), eq(9.0), eq(38.7), anyBoolean());
     }
 
     @Test
@@ -99,7 +110,8 @@ class AddMedicineHandlerTest {
         UUID pharmacyId = UUID.randomUUID();
         AddMedicineCommand cmd = new AddMedicineCommand(
                 pharmacyId, "ZeroStock", null, null, null, null,
-                BigDecimal.ONE, 0, false, LocalDate.now().plusMonths(6));
+                BigDecimal.ONE, 0, false, LocalDate.now().plusMonths(6),
+                null, 0, null, null, null);
 
         when(medicineService.existsByPharmacyIdAndMedicineName(pharmacyId, "ZeroStock"))
                 .thenReturn(false);
@@ -129,6 +141,6 @@ class AddMedicineHandlerTest {
         Medicine result = handler.handle(cmd); // should not throw
 
         assertNotNull(result);
-        verify(searchIndexClient, never()).indexMedicine(any(), any(), any(), any(), anyDouble(), anyDouble());
+        verify(searchIndexClient, never()).indexMedicine(any(), any(), any(), any(), anyDouble(), anyDouble(), anyBoolean());
     }
 }

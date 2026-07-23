@@ -147,6 +147,8 @@ inventory:
   expiry-warning-days: ${INVENTORY_EXPIRY_WARNING_DAYS:30}
   # Cron for the expiry scan (default: every day at 06:00).
   expiry-scan-cron: ${INVENTORY_EXPIRY_SCAN_CRON:0 0 6 * * *}
+  # Cron for the daily inventory snapshot used by /stats/trends (default: 00:30 daily).
+  snapshot-cron: ${INVENTORY_SNAPSHOT_CRON:0 30 0 * * *}
   cache:
     pharmacy-medicines-ttl-seconds: 120
     search-ttl-seconds: 60

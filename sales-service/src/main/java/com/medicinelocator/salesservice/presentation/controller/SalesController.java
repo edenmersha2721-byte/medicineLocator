@@ -4,9 +4,11 @@ import com.medicinelocator.salesservice.application.dto.response.DailySummaryRes
 import com.medicinelocator.salesservice.application.dto.response.ReceiptResponse;
 import com.medicinelocator.salesservice.application.dto.response.SaleSummaryResponse;
 import com.medicinelocator.salesservice.application.dto.response.SalesAnalyticsResponse;
+import com.medicinelocator.salesservice.application.dto.response.SalesTimeseriesResponse;
 import com.medicinelocator.salesservice.application.dto.response.TopMedicineResponse;
 import com.medicinelocator.salesservice.application.mapper.SaleMapper;
 import com.medicinelocator.salesservice.application.service.SalesQueryService;
+import com.medicinelocator.salesservice.domain.enums.Granularity;
 import com.medicinelocator.salesservice.domain.model.Sale;
 import com.medicinelocator.salesservice.infrastructure.security.CurrentUser;
 import com.medicinelocator.salesservice.infrastructure.security.CurrentUserProvider;
@@ -90,6 +92,21 @@ public class SalesController {
         LocalDate effectiveTo = to != null ? to : today;
         LocalDate effectiveFrom = from != null ? from : today.withDayOfMonth(1);
         return ResponseEntity.ok(salesQueryService.topMedicines(pharmacyId, effectiveFrom, effectiveTo, limit));
+    }
+
+    @GetMapping("/analytics/timeseries")
+    public ResponseEntity<List<SalesTimeseriesResponse>> timeseries(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "DAY") Granularity granularity) {
+        CurrentUser currentUser = currentUserProvider.getCurrentUser();
+        UUID pharmacyId = securityUtils.requirePharmacyContext(currentUser, PermissionConstants.VIEW_REPORTS);
+
+        LocalDate today = LocalDate.now();
+        LocalDate effectiveTo = to != null ? to : today;
+        LocalDate effectiveFrom = from != null ? from : today.withDayOfMonth(1);
+        return ResponseEntity.ok(
+                salesQueryService.timeseries(pharmacyId, effectiveFrom, effectiveTo, granularity));
     }
 
     @GetMapping("/{saleId}")

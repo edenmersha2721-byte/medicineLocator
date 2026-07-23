@@ -22,6 +22,31 @@ public interface MedicineJpaRepository extends JpaRepository<MedicineEntity, UUI
 
     long countByPharmacyIdAndActiveTrue(UUID pharmacyId);
 
+    /** Active medicines with any stock on hand (stockQuantity &gt; 0). */
+    long countByPharmacyIdAndActiveTrueAndStockQuantityGreaterThan(UUID pharmacyId, int quantity);
+
+    /** Total units on hand across all active medicines (0 when none). */
+    @Query("""
+            SELECT COALESCE(SUM(m.stockQuantity), 0)
+            FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+            """)
+    long sumStockUnits(@Param("pharmacyId") UUID pharmacyId);
+
+    /** Retail value on hand: Σ price × stockQuantity over active medicines (0 when none). */
+    @Query("""
+            SELECT COALESCE(SUM(m.price * m.stockQuantity), 0)
+            FROM MedicineEntity m
+            WHERE m.pharmacyId = :pharmacyId
+              AND m.active = true
+            """)
+    java.math.BigDecimal sumInventoryValue(@Param("pharmacyId") UUID pharmacyId);
+
+    /** Distinct pharmacies that own at least one active medicine (for the daily snapshot job). */
+    @Query("SELECT DISTINCT m.pharmacyId FROM MedicineEntity m WHERE m.active = true")
+    List<UUID> findDistinctActivePharmacyIds();
+
     Optional<MedicineEntity> findByPharmacyIdAndBarcodeAndActiveTrue(UUID pharmacyId, String barcode);
 
     @Query("""

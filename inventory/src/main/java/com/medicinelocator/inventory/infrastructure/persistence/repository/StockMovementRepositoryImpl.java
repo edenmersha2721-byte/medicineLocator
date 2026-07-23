@@ -5,6 +5,7 @@ import com.medicinelocator.inventory.domain.model.StockMovement;
 import com.medicinelocator.inventory.infrastructure.persistence.entity.StockMovementEntity;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -38,6 +39,14 @@ public class StockMovementRepositoryImpl implements StockMovementRepository {
     public List<StockMovement> findByMedicineIdAndPharmacyId(UUID medicineId, UUID pharmacyId) {
         return jpaRepository
                 .findByMedicineIdAndPharmacyIdOrderByCreatedAtDesc(medicineId, pharmacyId).stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<StockMovement> findByPharmacyIdBetween(UUID pharmacyId, LocalDateTime from, LocalDateTime to) {
+        return jpaRepository
+                .findByPharmacyIdAndCreatedAtBetweenOrderByCreatedAtAsc(pharmacyId, from, to).stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
     }

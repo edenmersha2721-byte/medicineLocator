@@ -1,9 +1,12 @@
 package com.medicinelocator.notificationservice.application.service;
 
+import com.medicinelocator.notificationservice.domain.enums.NotificationType;
 import com.medicinelocator.notificationservice.domain.model.Notification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -18,6 +21,9 @@ public interface NotificationService {
     Optional<Notification> findByIdAndRecipientId(UUID id, UUID recipientId);
 
     Page<Notification> findByRecipient(UUID recipientId, boolean unreadOnly, Pageable pageable);
+
+    /** The most-recent events of the given types for a recipient, newest first, capped at {@code limit}. */
+    List<Notification> findRecentActivity(UUID recipientId, Collection<NotificationType> types, int limit);
 
     long countUnread(UUID recipientId);
 

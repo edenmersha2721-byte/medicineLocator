@@ -34,6 +34,18 @@ public interface MedicineService {
 
     long countActiveMedicines(UUID pharmacyId);
 
+    /** Count of active medicines that currently have stock on hand (stockQuantity &gt; 0). */
+    long countInStock(UUID pharmacyId);
+
+    /** Total units on hand across all active medicines. */
+    long sumStockUnits(UUID pharmacyId);
+
+    /** Retail value on hand: Σ price × stockQuantity over active medicines. */
+    java.math.BigDecimal sumInventoryValue(UUID pharmacyId);
+
+    /** Distinct pharmacies that own at least one active medicine (for the daily snapshot job). */
+    List<UUID> findDistinctActivePharmacyIds();
+
     List<Medicine> findLowStock(UUID pharmacyId);
 
     List<Medicine> findExpiringBetween(UUID pharmacyId, LocalDate from, LocalDate to);

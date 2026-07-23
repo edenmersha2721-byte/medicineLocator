@@ -1,15 +1,20 @@
 package com.medicinelocator.notificationservice.infrastructure.persistence.repository;
 
 import com.medicinelocator.notificationservice.application.service.NotificationService;
+import com.medicinelocator.notificationservice.domain.enums.NotificationType;
 import com.medicinelocator.notificationservice.domain.model.Notification;
 import com.medicinelocator.notificationservice.infrastructure.persistence.entity.NotificationEntity;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 public class NotificationRepositoryImpl implements NotificationService {
@@ -38,6 +43,15 @@ public class NotificationRepositoryImpl implements NotificationService {
                     .map(this::toDomain);
         }
         return jpaRepository.findByRecipientId(recipientId, pageable).map(this::toDomain);
+    }
+
+    @Override
+    public List<Notification> findRecentActivity(UUID recipientId, Collection<NotificationType> types, int limit) {
+        return jpaRepository
+                .findByRecipientIdAndTypeInOrderByCreatedAtDesc(recipientId, types, PageRequest.of(0, limit))
+                .stream()
+                .map(this::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Override

@@ -92,6 +92,27 @@ public class MedicineRepositoryImpl implements MedicineService {
     }
 
     @Override
+    public long countInStock(UUID pharmacyId) {
+        return jpaRepository.countByPharmacyIdAndActiveTrueAndStockQuantityGreaterThan(pharmacyId, 0);
+    }
+
+    @Override
+    public long sumStockUnits(UUID pharmacyId) {
+        return jpaRepository.sumStockUnits(pharmacyId);
+    }
+
+    @Override
+    public java.math.BigDecimal sumInventoryValue(UUID pharmacyId) {
+        java.math.BigDecimal value = jpaRepository.sumInventoryValue(pharmacyId);
+        return value != null ? value : java.math.BigDecimal.ZERO;
+    }
+
+    @Override
+    public List<UUID> findDistinctActivePharmacyIds() {
+        return jpaRepository.findDistinctActivePharmacyIds();
+    }
+
+    @Override
     public List<Medicine> findLowStock(UUID pharmacyId) {
         return jpaRepository.findLowStock(pharmacyId).stream()
                 .map(this::toDomain)

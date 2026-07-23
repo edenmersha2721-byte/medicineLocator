@@ -1,5 +1,6 @@
 package com.medicinelocator.notificationservice.infrastructure.persistence.repository;
 
+import com.medicinelocator.notificationservice.domain.enums.NotificationType;
 import com.medicinelocator.notificationservice.infrastructure.persistence.entity.NotificationEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,6 +22,10 @@ public interface NotificationJpaRepository extends JpaRepository<NotificationEnt
     Optional<NotificationEntity> findByIdAndRecipientId(UUID id, UUID recipientId);
 
     Page<NotificationEntity> findByRecipientId(UUID recipientId, Pageable pageable);
+
+    /** Most-recent events of the given types for a recipient (the dashboard activity feed). */
+    List<NotificationEntity> findByRecipientIdAndTypeInOrderByCreatedAtDesc(
+            UUID recipientId, Collection<NotificationType> types, Pageable pageable);
 
     Page<NotificationEntity> findByRecipientIdAndReadFalse(UUID recipientId, Pageable pageable);
 
