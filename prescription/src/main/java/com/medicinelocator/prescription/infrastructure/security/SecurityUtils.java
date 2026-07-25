@@ -24,4 +24,21 @@ public class SecurityUtils {
                     "Access denied: you can only access your own prescriptions");
         }
     }
+
+    /**
+     * Ensures the caller is a pharmacy-side account and returns the pharmacy it
+     * acts on behalf of. Used by the pharmacy dispense-scan flow.
+     */
+    public UUID requirePharmacyContext(CurrentUser currentUser) {
+        if (!currentUser.isPharmacy() && !currentUser.isPharmacyStaff()) {
+            throw new InvalidPrescriptionException(
+                    "Access denied: only PHARMACY or PHARMACY_STAFF accounts can scan prescriptions for dispensing");
+        }
+        UUID pharmacyId = currentUser.getEffectivePharmacyId();
+        if (pharmacyId == null) {
+            throw new InvalidPrescriptionException(
+                    "Access denied: could not resolve the pharmacy context for this account");
+        }
+        return pharmacyId;
+    }
 }

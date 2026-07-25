@@ -145,10 +145,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorDetails> handleGenericException(
             Exception ex, HttpServletRequest request) {
         log.error("Unhandled exception at path={}: {}", request.getRequestURI(), ex.getMessage(), ex);
+        // TEMP DEBUG (revert after diagnosis): surface the root cause in the response body.
+        Throwable root = ex;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        String firstAppFrame = "";
+        for (StackTraceElement el : root.getStackTrace()) {
+            if (el.getClassName().startsWith("com.medicinelocator")) {
+                firstAppFrame = " @ " + el;
+                break;
+            }
+        }
+        String debugMessage = "DEBUG: " + root.getClass().getName() + ": " + root.getMessage() + firstAppFrame;
         ErrorDetails details = new ErrorDetails(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Internal Server Error",
-                "An unexpected error occurred. Please try again later.",
+                debugMessage,
                 request.getRequestURI(),
                 LocalDateTime.now(),
                 null

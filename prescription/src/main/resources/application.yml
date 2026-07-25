@@ -157,6 +157,11 @@ search-service:
 notification-service:
   url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
 
+# Inventory Service — used by the pharmacy dispense-scan flow to resolve
+# extracted medicine names against the pharmacy's own catalogue.
+inventory-service:
+  url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+
 management:
   endpoints:
     web:
